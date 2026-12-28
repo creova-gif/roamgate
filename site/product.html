@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Product — RoamGate</title>
+<link rel="stylesheet" href="/assets/site.css"/>
+</head>
+<body>
+<header class="site">
+  <span class="brand">RoamGate</span>
+  <nav>
+    <a href="/">Home</a><a href="/product.html">Product</a><a href="/benchmark.html">Benchmark</a>
+    <a href="/about.html">About</a><a href="/contact.html">Contact</a>
+  </nav>
+  <a class="btn cta" href="/demo/">Live Demo</a>
+</header>
+<main>
+  <h1 style="font-size:2rem">Product capabilities</h1>
+  <p class="note">Every capability below is implemented in the deterministic core (<span class="mono">src/roamgate/core.py</span>) and exercised by the live demo and automated tests — no slideware.</p>
+
+  <h2>1 · Gate gridlock prediction</h2>
+  <div class="grid">
+    <div class="card"><h3>Wait estimation</h3><p>Per-gate estimated wait = queue length ÷ (open lanes × per-lane throughput). Offline or zero-lane gates report degraded/infinite wait and are excluded from routing.</p></div>
+    <div class="card"><h3>Lowest-total-time routing</h3><p>Recommendations minimize wait + walk penalty (default 1.5 min) so fans aren't sent on absurd cross-venue treks for marginal gains.</p></div>
+    <div class="card"><h3>Accessibility-aware</h3><p>Fans requiring step-free access are routed only to gates flagged with an accessibility lane.</p></div>
+  </div>
+
+  <h2>2 · Offline-resilient fan tokens</h2>
+  <div class="grid">
+    <div class="card"><h3>Deterministic QR fallback</h3><p>Every recommendation issues a compact <span class="mono">RG-XXXXXXXX</span> token derived from venue + fan + gate. Fans can be scanned at the gate even if the app loses connectivity — the token verifies without a network round-trip.</p></div>
+    <div class="card"><h3>Degraded-mode operation</h3><p>During cellular brownouts the venue keeps a reduced manual-scan rate (~55% of online throughput in the benchmark model) instead of collapsing to zero.</p></div>
+  </div>
+
+  <h2>3 · Localized fan routing</h2>
+  <p>Static locale packs cover <strong>English, Español, Português, Français, Deutsch, 日本語</strong> — routing instructions, offline notes, and offer titles. Unknown locales fall back to English. Adding a locale is a dictionary entry, not a model retrain.</p>
+
+  <h2>4 · Congestion-gated commerce</h2>
+  <p>Offers carry per-zone wait triggers (<span class="mono">min_wait_trigger_min</span> / <span class="mono">max_wait_trigger_min</span>). A fan is only shown an offer when their recommended gate's predicted wait falls inside the venue-defined slack window — monetizing idle queue time without nagging fans who are already moving.</p>
+
+  <h2>5 · Staff rebalance planner</h2>
+  <p><span class="mono">POST /v1/rebalance</span> takes spare staff count and greedily allocates lane openings to the highest-wait online gate, returning before/after wait estimates per action — an executable plan, not a suggestion.</p>
+
+  <h2>API reference</h2>
+  <table>
+    <tr><th>Endpoint</th><th>Method</th><th>Purpose</th></tr>
+    <tr><td class="mono">/v1/health</td><td>GET</td><td>Health check + Rule-15.2 compliance flag</td></tr>
+    <tr><td class="mono">/v1/route</td><td>POST</td><td>Fan gate recommendation (locale, a11y, offers)</td></tr>
+    <tr><td class="mono">/v1/rebalance</td><td>POST</td><td>Spare-staff lane allocation plan</td></tr>
+    <tr><td class="mono">/v1/simulate</td><td>POST</td><td>Single-venue congestion snapshot</td></tr>
+    <tr><td class="mono">/v1/replay-60k</td><td>GET</td><td>Full 60k-seat + outage benchmark</td></tr>
+    <tr><td class="mono">/v1/openapi.json</td><td>GET</td><td>OpenAPI 3.0 spec</td></tr>
+  </table>
+  <p class="note">Full machine-readable spec: <a href="/v1/openapi.json">/v1/openapi.json</a>. Source: <span class="mono">src/roamgate/server.py</span> (Python stdlib only — no framework dependencies).</p>
+</main>
+<footer class="site">
+  <nav><a href="/">Home</a><a href="/product.html">Product</a><a href="/benchmark.html">Benchmark</a><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+  <div>RoamGate — built for the NFL Innovation Hub Challenge 2027.</div>
+</footer>
+</body>
+</html>

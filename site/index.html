@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>RoamGate — Offline-Resilient Venue Operations &amp; Fan-Flow Routing</title>
+<meta name="description" content="RoamGate prevents stadium gate gridlock, keeps entry passes working through cellular brownouts, and routes fans in their language to the fastest gate — with wait-gated offers when queues run long."/>
+<link rel="stylesheet" href="/assets/site.css"/>
+</head>
+<body>
+<header class="site">
+  <span class="brand">RoamGate</span>
+  <nav>
+    <a href="/">Home</a><a href="/product.html">Product</a><a href="/benchmark.html">Benchmark</a>
+    <a href="/about.html">About</a><a href="/contact.html">Contact</a>
+  </nav>
+  <a class="btn cta" href="/demo/">Live Demo</a>
+</header>
+<main>
+  <section class="hero">
+    <span class="pill">NFL Innovation Hub Challenge 2027 · Intelligent Operations &amp; Decisioning</span>
+    <h1>When the gates jam and the network drops,<br/>fans still get in.</h1>
+    <p class="lede">RoamGate is an offline-resilient venue operations engine that predicts gate gridlock, reroutes fans to faster lanes in their own language, keeps entry passes valid through cellular brownouts — and turns queue slack into wait-gated F&amp;B, merch, and sponsor offers.</p>
+    <a class="btn" href="/demo/">Open the live ops console</a>
+    <a class="btn ghost" href="/benchmark.html" style="margin-left:.5rem">See verified benchmark</a>
+  </section>
+
+  <section class="stats" id="heroStats">
+    <div class="stat"><div class="num">48.5%</div><div class="lbl">lower average wait (60k-seat replay)</div></div>
+    <div class="stat"><div class="num">77.0%</div><div class="lbl">lower peak wait during outage</div></div>
+    <div class="stat"><div class="num">6</div><div class="lbl">locale packs (EN ES PT FR DE JA)</div></div>
+    <div class="stat"><div class="num">0</div><div class="lbl">models trained on organizer data</div></div>
+  </section>
+
+  <h2>The problem</h2>
+  <div class="grid">
+    <div class="card"><h3>Gate gridlock</h3><p>Static lane assignments ignore real-time queue imbalance. A single surge at one gate creates 60–90 minute waits while adjacent gates sit underused — and staff can't rebalance fast enough by radio.</p></div>
+    <div class="card"><h3>Cellular brownouts</h3><p>Stadiums are RF-hostile by design. Ticket wallets, gate apps, and routing services all degrade exactly when 60,000 people arrive at once.</p></div>
+    <div class="card"><h3>One-size-fits-all fan UX</h3><p>International and multilingual crowds get English-only instructions and no fallback when connectivity fails. Queue slack — dead time fans would happily spend — goes unmonetized.</p></div>
+  </div>
+
+  <h2>How RoamGate works</h2>
+  <div class="steps">
+    <div class="step"><h3>Sense</h3><p>Deterministic queue math ingests per-gate lane counts, queue lengths, and lane throughput to compute live wait estimates — no black-box model required.</p></div>
+    <div class="step"><h3>Route</h3><p>Each arriving fan gets a lowest-total-time gate recommendation — wait time plus walk penalty — localized into their language, with an offline-verifiable QR fallback token issued up front.</p></div>
+    <div class="step"><h3>Rebalance</h3><p>Spare staff are allocated greedily to the highest-wait gate, producing a concrete lane-opening plan operations teams can execute immediately.</p></div>
+    <div class="step"><h3>Convert</h3><p>When predicted wait drops below venue-defined thresholds, contextual F&amp;B, merch, and sponsor offers surface — monetizing slack without degrading the entry experience.</p></div>
+  </div>
+
+  <h2>Built for the rules — and for trust</h2>
+  <div class="two-col">
+    <div class="card">
+      <h3><span class="badge">Rule 15.2</span> Zero-training architecture</h3>
+      <p>The core engine is deterministic Little's-Law-style queue math plus static locale dictionaries. No organizer, venue, or sponsor data is ever used to train, tune, or refine a model — a structural guarantee, not a policy promise.</p>
+    </div>
+    <div class="card">
+      <h3><span class="badge neutral">Rule 14</span> Zero league marks</h3>
+      <p>Neutral venue and gate identifiers throughout. No NFL marks, club names, logos, or assets in the product, demo, or collateral.</p>
+    </div>
+  </div>
+
+  <h2>Deployability</h2>
+  <div class="grid">
+    <div class="card"><h3>Drop-in API</h3><p class="mono">POST /v1/route · /v1/rebalance · /v1/simulate · GET /v1/replay-60k</p><p>Zero-dependency Python (stdlib only). Integrates alongside existing event-companion apps via lightweight webhooks — no rip-and-replace.</p></div>
+    <div class="card"><h3>Offline-first by design</h3><p>The fan-facing layer caches routing decisions and pass tokens locally. The demo console itself keeps working with the API offline — dogfooding the resilience story.</p></div>
+    <div class="card"><h3>Open-core licensing</h3><p>MIT-licensed deterministic core. <span class="mono">/ee</span> tier adds multi-venue federation and ticketing/POS adapters under a commercial license.</p></div>
+  </div>
+</main>
+<footer class="site">
+  <nav><a href="/">Home</a><a href="/product.html">Product</a><a href="/benchmark.html">Benchmark</a><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+  <div>RoamGate — built for the NFL Innovation Hub Challenge 2027. Demo venue is fictional; no league or club marks used.</div>
+</footer>
+</body>
+</html>
