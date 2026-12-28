@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <title>RoamGate — Fan App</title>
+  <style>
+    :root { --bg:#0B1220; --panel:#111A24; --panel2:#17222F; --line:#26344A; --hair:#1E2A3C; --text:#F2F5F0; --muted:#8A97A5; --accent:#69BE28; --accent-ink:#0B1220; --good:#69BE28; --warn:#F5A623; --bad:#F87171; --info:#7C9BD1; --font-display:'Archivo',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; }
+    * { box-sizing:border-box; }
+    body { font-family:var(--font-body); margin:0; background:#05080F; color:var(--text); min-height:100vh; display:flex; justify-content:center; }
+    .phone { width:100%; max-width:430px; min-height:100vh; background:var(--bg); position:relative; display:flex; flex-direction:column; }
+    .statusbar { display:flex; align-items:center; justify-content:space-between; padding:18px 24px 0; font-size:13px; font-weight:700; }
+    .statusbar .icons { display:flex; gap:6px; align-items:center; color:var(--text); }
+    .appbar { display:flex; align-items:center; justify-content:space-between; padding:22px 24px 0; }
+    .brand { display:flex; align-items:center; gap:10px; }
+    .brand svg { width:26px; height:26px; }
+    .brand .wm { font-family:var(--font-display); font-weight:900; font-size:20px; letter-spacing:-.02em; }
+    .brand .wm em { font-style:normal; color:var(--accent); }
+    .locale-pill { display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:7px 14px; }
+    .dot { width:7px; height:7px; border-radius:4px; background:var(--good); }
+    .dot.off { background:var(--warn); }
+    .locale-pill select { appearance:none; background:none; border:0; color:var(--text); font:600 12px var(--font-body); cursor:pointer; }
+    .content { flex:1; padding:0 24px 24px; display:flex; flex-direction:column; }
+    .eyebrow { font-family:ui-monospace,monospace; font-size:11px; letter-spacing:.16em; color:var(--muted); }
+    .greeting { font-family:var(--font-display); font-weight:900; font-size:34px; letter-spacing:-.02em; line-height:1.1; margin-top:10px; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:18px; padding:24px; }
+    .wait-num { font-family:var(--font-display); font-weight:900; font-size:56px; letter-spacing:-.03em; line-height:1; }
+    .badge { display:inline-block; padding:6px 10px; border-radius:8px; font-family:ui-monospace,monospace; font-size:10px; font-weight:700; letter-spacing:.1em; }
+    .badge.warn { background:#3A2A0E; color:var(--warn); }
+    .badge.good { background:#1E3A12; color:var(--good); }
+    .meter { display:flex; gap:8px; margin-top:18px; }
+    .meter div { height:6px; border-radius:3px; flex:1; }
+    .meter .off { background:var(--warn); }
+    .meter .on { background:var(--good); }
+    .suggest { background:var(--accent); border-radius:18px; padding:22px; margin-top:16px; }
+    .suggest .lbl { font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.16em; color:rgba(11,18,32,.6); }
+    .suggest h2 { font-family:var(--font-display); font-weight:900; font-size:40px; letter-spacing:-.03em; line-height:1; color:#0B1220; margin:10px 0 0; }
+    .suggest p { font-size:13px; font-weight:600; color:#0B1220; margin:10px 0 0; line-height:1.5; }
+    .token { background:#0B1220; border-radius:10px; padding:12px 16px; margin-top:14px; display:flex; align-items:center; justify-content:space-between; }
+    .token .code { font-family:ui-monospace,monospace; font-size:13px; font-weight:700; color:var(--accent); letter-spacing:.06em; }
+    .token .meta { font-size:11px; color:var(--muted); }
+    .offer { margin-top:16px; background:var(--panel); border:1px solid var(--info); border-radius:18px; padding:22px 24px; }
+    .offer .cat { font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.16em; color:var(--info); }
+    .offer h3 { font-family:var(--font-display); font-weight:800; font-size:16px; color:var(--text); margin:10px 0 4px; }
+    .offer p { font-size:12px; color:var(--muted); margin:0; }
+    .offer .code { font-family:ui-monospace,monospace; font-size:12px; color:var(--accent); margin-top:10px; display:inline-block; }
+    .gates-head { font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.16em; color:var(--muted); padding:0 4px; }
+    .gate-row { display:flex; align-items:center; gap:12px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+    .gate-row.best { border-color:var(--accent); }
+    .gate-row .sdot { width:8px; height:8px; border-radius:4px; flex-shrink:0; }
+    .gate-row .name { font-family:var(--font-display); font-weight:800; font-size:15px; width:62px; }
+    .gate-row .w { font-size:12px; color:var(--muted); flex:1; }
+    .gate-row .tag { font-family:ui-monospace,monospace; font-size:10px; font-weight:700; letter-spacing:.1em; color:var(--accent); }
+    .controls { display:flex; flex-direction:column; gap:12px; margin-top:16px; }
+    .row { display:flex; gap:12px; align-items:center; }
+    .row select, .row input[type=text] { flex:1; background:var(--panel); border:1px solid var(--line); border-radius:10px; color:var(--text); font:500 14px var(--font-body); padding:12px 14px; }
+    .row label.chk { display:flex; align-items:center; gap:8px; font-size:13px; color:var(--text); white-space:nowrap; }
+    .btn { width:100%; background:var(--accent); color:var(--accent-ink); border:0; border-radius:14px; padding:16px; font-family:var(--font-body); font-size:15px; font-weight:700; cursor:pointer; }
+    .btn:disabled { opacity:.5; }
+    .bottomnav { display:flex; justify-content:space-around; align-items:center; padding:18px 24px 30px; border-top:1px solid var(--hair); background:var(--panel); }
+    .navitem { display:flex; flex-direction:column; align-items:center; gap:5px; background:none; border:0; cursor:pointer; padding:4px 10px; }
+    .navitem span { font-size:10px; font-weight:700; color:var(--muted); }
+    .navitem.active span, .navitem.active svg { color:var(--accent); }
+    .navitem.active svg { stroke:var(--accent); }
+    .offline-banner { background:var(--warn); color:#0B1220; font-size:12px; font-weight:700; text-align:center; padding:8px; }
+    .foot { font-size:11px; color:var(--muted); text-align:center; padding:14px 0 8px; }
+    .foot a { color:var(--accent); }
+    @media (min-width:520px){ .phone{ border-left:1px solid var(--hair); border-right:1px solid var(--hair); } }
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div id="offlineBanner" class="offline-banner" style="display:none"></div>
+  <div class="statusbar">
+    <span>9:41</span>
+    <div class="icons">
+      <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>
+      <svg width="16" height="11" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M1.5 4.5a10 10 0 0 1 13 0M4 7a6.5 6.5 0 0 1 8 0M6.5 9.5a3 3 0 0 1 3 0"/><circle cx="8" cy="11" r="0.8" fill="currentColor"/></svg>
+      <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x="0.5" y="0.5" width="21" height="11" rx="3" stroke="currentColor" opacity="0.5"/><rect x="2.5" y="2.5" width="15" height="7" rx="1.5" fill="#69BE28"/><path d="M23.5 4v4a2 2 0 0 0 0-4z" fill="currentColor" opacity="0.5"/></svg>
+    </div>
+  </div>
+  <div class="appbar">
+    <div class="brand">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="18" width="92" height="84" rx="10" fill="none" stroke="#F2F5F0" stroke-width="11"/><path d="M14 44H106" stroke="#69BE28" stroke-width="11"/><circle cx="60" cy="80" r="12" fill="#69BE28"/></svg>
+      <span class="wm">Roam<em>Gate</em></span>
+    </div>
+    <div class="locale-pill">
+      <div id="apiDot" class="dot"></div>
+      <select id="locale" aria-label="Language">
+        <option value="en">EN</option><option value="es">ES</option><option value="pt">PT</option>
+        <option value="fr">FR</option><option value="de">DE</option><option value="ja">JA</option>
+      </select>
+    </div>
+  </div>
+  <div class="content">
+    <div class="eyebrow" id="eyebrow">SUNDAY · 4TH QUARTER</div>
+    <div class="greeting" id="greeting">Your gate is<br/>Gate B — for now.</div>
+
+    <div class="card" style="margin-top:28px">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div class="eyebrow" id="waitLabel">EST. WAIT · GATE B</div>
+          <div style="display:flex;align-items:baseline;gap:8px;margin-top:8px">
+            <span class="wait-num" id="waitNum" style="color:var(--warn)">—</span>
+            <span style="font-size:14px;color:var(--muted)" id="waitUnit">min</span>
+          </div>
+        </div>
+        <div id="waitBadge" class="badge warn">—</div>
+      </div>
+      <div class="meter" id="meter"></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:12px" id="waitNote"></div>
+    </div>
+
+    <div id="suggestCard" class="suggest" style="display:none">
+      <div class="lbl" id="sugLabel">FASTER ROUTE AVAILABLE</div>
+      <h2 id="sugGate">—</h2>
+      <p id="sugWait"></p>
+      <p id="sugSave"></p>
+      <div class="token"><span class="code" id="tokenCode">RG-····-··</span><span class="meta" id="tokenMeta"></span></div>
+    </div>
+
+    <div id="offerCard" class="offer" style="display:none">
+      <div class="cat">CONCESSION OFFER · WAIT-GATED</div>
+      <h3 id="offerTitle"></h3>
+      <p id="offerSub"></p>
+      <span class="code" id="offerCode"></span>
+    </div>
+
+    <div class="controls">
+      <div class="row">
+        <select id="fanGate" aria-label="Your current gate"></select>
+        <label class="chk"><input type="checkbox" id="fanA11y"> <span id="a11yLbl">Step-free</span></label>
+      </div>
+      <button class="btn" id="routeBtn">Get my route</button>
+      <div class="gates-head" id="gatesHead" style="margin-top:8px">ALL GATES · LIVE</div>
+      <div id="gateList" style="display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+    <div class="foot">RoamGate demo venue · <a href="../">marketing site</a> · <a href="index.html">ops console</a><br/>Offline pass works at any staffed gate — no signal needed.</div>
+  </div>
+  <div class="bottomnav">
+    <button class="navitem active" id="navGate">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A97A5" stroke-width="1.75" stroke-linecap="round"><path d="M4 21V9a8 8 0 0 1 16 0v12"/><path d="M2 21h20"/><circle cx="12" cy="13" r="2" fill="#69BE28" stroke="none"/></svg>
+      <span>GATE</span>
+    </button>
+    <button class="navitem" id="navRoute">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A97A5" stroke-width="1.75" stroke-linecap="round"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg>
+      <span>ROUTE</span>
+    </button>
+    <button class="navitem" id="navLang">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A97A5" stroke-width="1.75" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18z"/></svg>
+      <span>LANG</span>
+    </button>
+    <button class="navitem" id="navOps" onclick="location.href='ops.html'">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8A97A5" stroke-width="1.75" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      <span>OPS</span>
+    </button>
+  </div>
+</div>
+
+<script src="engine.js"></script>
+<script>
+"use strict";
+/* Fan-facing strings per locale (chrome only — route message comes from engine.js) */
+const UI = {
+  en:{eyebrow:"SUNDAY · 4TH QUARTER",wait:"EST. WAIT",min:"min",ahead:"fans ahead of you",calm:"Calm — under target wait",elevated:"ELEVATED",faster:"FASTER ROUTE AVAILABLE",waitAt:"~{w} min wait",save:"Saves you about {s} min",token:"offline token · works without signal",offers:"CONCESSION OFFERS · WAIT-GATED",allGates:"ALL GATES · LIVE",btn:"Get my route",yours:"· yours",best:"BEST",a11y:"Step-free",greetingA:"Your gate is",greetingB:"for now.",opsBanner:"API OFFLINE — DEMO DATA",redeem:"Show code at stand"},
+  es:{eyebrow:"DOMINGO · 4.º CUARTO",wait:"ESPERA EST.",min:"min",ahead:"fans delante de ti",calm:"Tranquilo — bajo el objetivo",elevated:"ELEVADA",faster:"RUTA MÁS RÁPIDA",waitAt:"espera ~{w} min",save:"Ahorras unos {s} min",token:"pase offline · funciona sin señal",offers:"OFERTAS · SEGÚN ESPERA",allGates:"TODOS LOS ACCESOS · EN VIVO",btn:"Ver mi ruta",yours:"· el tuyo",best:"MEJOR",a11y:"Accesible",greetingA:"Tu acceso es",greetingB:"por ahora.",opsBanner:"API SIN CONEXIÓN — DATOS DEMO",redeem:"Muestra el código en el stand"},
+  pt:{eyebrow:"DOMINGO · 4.º QUARTO",wait:"ESPERA EST.",min:"min",ahead:"fãs à sua frente",calm:"Calmo — abaixo do alvo",elevated:"ELEVADA",faster:"ROTA MAIS RÁPIDA",waitAt:"espera ~{w} min",save:"Você economiza ~{s} min",token:"passe offline · funciona sem sinal",offers:"OFERTAS · POR ESPERA",allGates:"TODOS OS PORTÕES · AO VIVO",btn:"Ver minha rota",yours:"· o seu",best:"MELHOR",a11y:"Acessível",greetingA:"Seu portão é",greetingB:"por enquanto.",opsBanner:"API OFFLINE — DADOS DEMO",redeem:"Mostre o código no balcão"},
+  fr:{eyebrow:"DIMANCHE · 4E QUARTER",wait:"ATTENTE EST.",min:"min",ahead:"fans devant vous",calm:"Calme — sous l'objectif",elevated:"ÉLEVÉE",faster:"ITINÉRAIRE PLUS RAPIDE",waitAt:"attente ~{w} min",save:"Vous gagnez ~{s} min",token:"pass hors ligne · sans réseau",offers:"OFFRES · SELON ATTENTE",allGates:"TOUS LES PORTIQUES · EN DIRECT",btn:"Voir mon itinéraire",yours:"· le vôtre",best:"TOP",a11y:"PMR",greetingA:"Votre portique est",greetingB:"pour l'instant.",opsBanner:"API HORS LIGNE — DONNÉES DÉMO",redeem:"Présentez le code au stand"},
+  de:{eyebrow:"SONNTAG · 4. VIERTEL",wait:"GESCH. WARTEZEIT",min:"Min.",ahead:"Fans vor dir",calm:"Ruhig — unter Zielwert",elevated:"ERHÖHT",faster:"SCHNELLERE ROUTE",waitAt:"~{w} Min. Wartezeit",save:"Du sparst ~{s} Min.",token:"Offline-Pass · geht ohne Netz",offers:"ANGEBOTE · NACH WARTEZEIT",allGates:"ALLE SCHLEUSEN · LIVE",btn:"Meine Route holen",yours:"· deine",best:"BESTE",a11y:"Barrierefrei",greetingA:"Deine Schleuse ist",greetingB:"vorerst.",opsBanner:"API OFFLINE — DEMO-DATEN",redeem:"Code am Stand zeigen"},
+  ja:{eyebrow:"日曜 · 第4クォーター",wait:"推定待ち時間",min:"分",ahead:"人があなたの前にいます",calm:"平常 — 目標以下",elevated:"混雑",faster:"より速いルート",waitAt:"待ち 約{w}分",save:"約{s}分短縮",token:"オフラインパス · 圏外でもOK",offers:"特典 · 待ち時間連動",allGates:"全ゲート · ライブ",btn:"ルートを見る",yours:"・あなたの",best:"最速",a11y:"バリアフリー",greetingA:"あなたのゲートは",greetingB:"今のところ。",opsBanner:"APIオフライン — デモデータ",redeem:"売店でコード提示"},
+};
+let apiOnline=false;
+async function api(path,opts){ const r=await fetch(path,opts); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }
+async function checkApi(){
+  try{ await api("/v1/health"); apiOnline=true; }catch(e){ apiOnline=false; }
+  document.getElementById("apiDot").className="dot"+(apiOnline?"":" off");
+  if(!apiOnline){ const b=document.getElementById("offlineBanner"); b.style.display="block"; b.textContent=UI[locale()].opsBanner; }
+}
+function locale(){ return document.getElementById("locale").value; }
+function t(k){ return (UI[locale()]||UI.en)[k]||UI.en[k]; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+/* Scenario state — mirrors the ops console demo venue */
+function initialGates(){ return [
+  {gate_id:"Gate-A",zone:"North Plaza",open_lanes:4,queue_length:280,service_rate_per_lane_per_min:18.0,online:true},
+  {gate_id:"Gate-B",zone:"East Concourse",open_lanes:3,queue_length:110,service_rate_per_lane_per_min:18.0,online:true},
+  {gate_id:"Gate-C",zone:"South Terrace",open_lanes:4,queue_length:65,service_rate_per_lane_per_min:18.0,accessibility_lane:true,online:true},
+  {gate_id:"Gate-D",zone:"West Concourse",open_lanes:4,queue_length:95,service_rate_per_lane_per_min:18.0,accessibility_lane:true,online:true},
+];}
+let gates=initialGates();
+let fanSeq=Math.floor(Math.random()*900)+100;
+let lastRec=null;
+const DEMO_OFFERS=[
+  {offer_id:"fnb-fastlane",category:"fnb",zone:"South",min_wait_trigger_min:0,max_wait_trigger_min:6,
+   title_by_locale:{en:"10% off cold drinks — South Plaza",es:"10% desc. en bebidas — Plaza Sur",pt:"10% off bebidas — Praça Sul",fr:"-10% boissons — Place Sud",de:"10% auf Getränke — Südplatz",ja:"南プラザでドリンク10%引き"},redemption_code:"SOUTH10"},
+  {offer_id:"merch-express",category:"merch",zone:"West",min_wait_trigger_min:0,max_wait_trigger_min:6,
+   title_by_locale:{en:"Express pickup at West kiosk",es:"Recogida exprés en Quiosco Oeste",pt:"Retirada expressa no Quiosque Oeste",fr:"Retrait express Kiosque Ouest",de:"Express-Abholung West-Kiosk",ja:"西キオスクで express 受取"},redemption_code:"WESTFAST"},
+];
+function gatePayload(){ return gates.map(g=>({gate_id:g.gate_id,zone:g.zone,open_lanes:g.open_lanes,queue_length:g.queue_length,
+  service_rate_per_lane_per_min:g.service_rate_per_lane_per_min,accessibility_lane:!!g.accessibility_lane,online:!!g.online})); }
+function renderGates(){
+  const sel=document.getElementById("fanGate"); const cur=sel.value;
+  sel.innerHTML=gates.map(g=>`<option value="${g.gate_id}">${g.gate_id} · ${esc(g.zone)}</option>`).join("");
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+  renderList();
+}
+function renderList(){
+  const best = lastRec? lastRec.recommended_gate_id : null;
+  document.getElementById("gateList").innerHTML = gates.map(g=>{
+    const w=waitMin(g);
+    const col = !g.online?"var(--bad)":(w<=6?"var(--good)":(w<=12?"var(--warn)":"var(--bad)"));
+    const mine = g.gate_id===selVal();
+    return `<div class="gate-row${best===g.gate_id?' best':''}">
+      <div class="sdot" style="background:${g.online?col:'var(--bad)'}"></div>
+      <span class="name">${esc(g.gate_id)}</span>
+      <span class="w">${Number.isFinite(w)?fmt(w)+" "+t("min")+(mine?" "+t("yours"):""):"—"}</span>
+      ${best===g.gate_id?`<span class="tag">${t("best")}</span>`:""}
+    </div>`;
+  }).join("");
+}
+function selVal(){ return document.getElementById("fanGate").value; }
+function renderWaitCard(){
+  const g=gates.find(x=>x.gate_id===selVal());
+  const w=g?waitMin(g):Infinity;
+  document.getElementById("waitLabel").textContent=`${t("wait")} · ${selVal()||"—"}`;
+  const num=document.getElementById("waitNum"), badge=document.getElementById("waitBadge");
+  if(!Number.isFinite(w)){ num.textContent="—"; num.style.color="var(--bad)"; badge.textContent="OFFLINE"; badge.className="badge warn"; }
+  else{
+    num.textContent=Math.round(w); num.style.color=w>12?"var(--warn)":"var(--good)";
+    badge.textContent=w>12?t("elevated"):t("calm"); badge.className="badge "+(w>12?"warn":"good");
+  }
+  document.getElementById("waitUnit").textContent=t("min");
+  document.getElementById("waitNote").textContent=g?`${g.queue_length.toLocaleString()} ${t("ahead")}`:"";
+  const segs=5, filled=Math.min(segs,Math.max(1,Math.ceil((Number.isFinite(w)?w:20)/20*segs)));
+  document.getElementById("meter").innerHTML=Array.from({length:segs},(_,i)=>{
+    const on=i<filled;
+    return `<div class="${on?'on':'off'}" style="${on?`background:${w>12?'var(--warn)':'var(--good)'}`:'background:var(--panel2)'}"></div>`;
+  }).join("");
+}
+async function routeFan(){
+  const btn=document.getElementById("routeBtn"); btn.disabled=true;
+  const payload={venue_id:"demo-bowl",fan_id:`fan-${fanSeq++}`,current_gate_id:selVal(),
+    locale:locale(),requires_accessibility:document.getElementById("fanA11y").checked,gates:gatePayload(),offers:DEMO_OFFERS};
+  try{
+    lastRec = apiOnline? await api("/v1/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}) : recommend(payload);
+    renderRoute();
+  }catch(e){ document.getElementById("suggestCard").style.display="none"; }
+  btn.disabled=false;
+}
+function renderRoute(){
+  const rec=lastRec;
+  const sug=document.getElementById("suggestCard");
+  const cur=selVal(), recGate=rec.recommended_gate_id;
+  if(recGate===cur && !rec.contextual_offer){ sug.style.display="none"; }
+  else{
+    sug.style.display="block";
+    document.getElementById("sugLabel").textContent=t("faster");
+    document.getElementById("sugGate").textContent=recGate;
+    document.getElementById("sugWait").textContent=t("waitAt").replace("{w}",fmt(rec.estimated_wait_min));
+    document.getElementById("sugSave").textContent=t("save").replace("{s}",fmt(rec.time_saved_min));
+    document.getElementById("tokenCode").textContent=rec.fallback_offline_qr_token;
+    document.getElementById("tokenMeta").textContent=t("token");
+  }
+  const oc=document.getElementById("offerCard");
+  if(rec.contextual_offer){
+    oc.style.display="block";
+    document.getElementById("offerTitle").textContent=rec.contextual_offer.title;
+    document.getElementById("offerSub").textContent=t("redeem");
+    document.getElementById("offerCode").textContent=rec.contextual_offer.redemption_code;
+  } else oc.style.display="none";
+  renderList();
+}
+function renderChrome(){
+  document.getElementById("eyebrow").textContent=t("eyebrow");
+  document.getElementById("greeting").innerHTML=`${t("greetingA")}<br/>${selVal()} — ${t("greetingB")}`;
+  document.getElementById("gatesHead").textContent=t("allGates");
+  document.getElementById("routeBtn").textContent=t("btn");
+  document.getElementById("a11yLbl").textContent=t("a11y");
+  document.documentElement.lang=locale();
+  renderWaitCard();
+  if(lastRec) renderRoute(); else renderList();
+}
+(async()=>{
+  await checkApi();
+  renderGates(); renderChrome();
+})();
+document.getElementById("locale").addEventListener("change",()=>{ renderChrome(); if(!apiOnline){const b=document.getElementById("offlineBanner"); b.textContent=UI[locale()].opsBanner;} });
+document.getElementById("fanGate").addEventListener("change",()=>{ lastRec=null; document.getElementById("suggestCard").style.display="none"; document.getElementById("offerCard").style.display="none"; renderChrome(); });
+document.getElementById("fanA11y").addEventListener("change",()=>{ lastRec=null; document.getElementById("suggestCard").style.display="none"; document.getElementById("offerCard").style.display="none"; renderChrome(); });
+document.getElementById("routeBtn").addEventListener("click",routeFan);
+document.getElementById("navRoute").addEventListener("click",routeFan);
+document.getElementById("navLang").addEventListener("click",()=>document.getElementById("locale").focus());
+document.getElementById("navGate").addEventListener("click",()=>window.scrollTo({top:0,behavior:"smooth"}));
+setInterval(renderWaitCard, 5000); // simulated live refresh
+</script>
+</body>
+</html>

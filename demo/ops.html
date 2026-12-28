@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>RoamGate — Live Ops Command</title>
+  <style>
+    :root { --bg:#0B1220; --panel:#111A24; --panel2:#17222F; --line:#26344A; --hair:#1E2A3C; --text:#F2F5F0; --muted:#8A97A5; --accent:#69BE28; --accent-ink:#0B1220; --good:#69BE28; --warn:#F5A623; --bad:#F87171; --info:#7C9BD1; --font-display:'Archivo',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; }
+    * { box-sizing:border-box; }
+    body { font-family:var(--font-body); margin:0; background:var(--bg); color:var(--text); }
+    .shell { display:flex; min-height:100vh; }
+    aside { width:220px; flex-shrink:0; background:var(--panel); border-right:1px solid var(--line); padding:24px 18px; display:flex; flex-direction:column; gap:6px; position:sticky; top:0; height:100vh; }
+    .brand { display:flex; align-items:center; gap:10px; padding:0 8px 20px; }
+    .brand svg { width:26px; height:26px; }
+    .brand .wm { font-family:var(--font-display); font-weight:900; font-size:17px; }
+    .brand .wm em { font-style:normal; color:var(--accent); }
+    .navsec { font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.16em; color:var(--muted); padding:10px 8px 6px; }
+    .navitem { padding:9px 12px; font-size:13px; font-weight:600; color:var(--muted); border-radius:6px; border-left:2px solid transparent; }
+    .navitem.active { background:var(--panel2); color:var(--text); border-left-color:var(--accent); }
+    .sidefoot { margin-top:auto; font-family:ui-monospace,monospace; font-size:10px; color:var(--muted); line-height:1.7; padding:10px 8px; }
+    main { flex:1; min-width:0; display:flex; flex-direction:column; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; padding:18px 28px; border-bottom:1px solid var(--line); flex-wrap:wrap; gap:12px; }
+    .topbar h1 { font-family:var(--font-display); font-weight:800; font-size:22px; letter-spacing:-.02em; margin:4px 0 0; }
+    .topbar .eyebrow { font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.16em; color:var(--muted); }
+    .top-right { display:flex; gap:10px; align-items:center; }
+    .pill { display:flex; align-items:center; gap:8px; background:var(--panel); border:1px solid var(--line); border-radius:999px; padding:8px 16px; font-size:12px; font-weight:600; }
+    .pdot { width:8px; height:8px; border-radius:4px; background:var(--accent); }
+    .pdot.off { background:var(--warn); }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:16px; padding:22px 28px 0; }
+    .kpi { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px 24px; }
+    .kpi.bad { border-color:var(--bad); }
+    .kpi .lbl { font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.14em; color:var(--muted); }
+    .kpi.bad .lbl { color:var(--bad); }
+    .kpi .num { font-family:var(--font-display); font-weight:900; font-size:42px; letter-spacing:-.03em; line-height:1.1; margin-top:8px; }
+    .kpi .sub { font-size:12px; color:var(--muted); margin-top:6px; }
+    .kpi .sub.good { color:var(--good); }
+    .section { padding:24px 28px 0; }
+    .sec-label { font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.16em; color:var(--muted); margin-bottom:14px; }
+    .gategrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }
+    .gcard { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+    .gcard.bad { border-color:var(--bad); }
+    .gcard .ghead { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+    .gcard .gname { font-family:var(--font-display); font-weight:800; font-size:16px; }
+    .gdot { width:8px; height:8px; border-radius:4px; }
+    .gcard .wait { font-family:var(--font-display); font-weight:900; font-size:30px; letter-spacing:-.02em; }
+    .gcard .wait small { font-size:14px; color:var(--muted); font-family:var(--font-body); font-weight:500; }
+    .bar { height:5px; border-radius:3px; background:var(--panel2); margin-top:10px; overflow:hidden; }
+    .bar i { display:block; height:100%; }
+    .gcard .meta { font-family:ui-monospace,monospace; font-size:10px; color:var(--muted); margin-top:8px; }
+    .controls { display:flex; gap:10px; flex-wrap:wrap; margin-top:14px; }
+    button { font:inherit; cursor:pointer; }
+    button.act { background:var(--accent); color:var(--accent-ink); border:0; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:700; }
+    button.sec { background:var(--panel2); color:var(--text); border:1px solid var(--line); border-radius:8px; padding:9px 16px; font-size:13px; font-weight:600; }
+    button.dgr { background:#7f1d1d; color:#fecaca; border:0; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:700; }
+    .feed { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+    .frow { display:flex; gap:16px; padding:13px 20px; border-bottom:1px solid var(--hair); align-items:center; }
+    .frow:last-child { border-bottom:0; }
+    .ftime { font-family:ui-monospace,monospace; font-size:11px; color:var(--muted); width:52px; }
+    .fdot { width:8px; height:8px; border-radius:4px; flex-shrink:0; }
+    .ftext { font-size:13px; color:var(--text); flex:1; }
+    .ftag { font-family:ui-monospace,monospace; font-size:10px; font-weight:700; letter-spacing:.08em; }
+    .plan { margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px 20px; }
+    .plan table { width:100%; border-collapse:collapse; font-size:13px; }
+    .plan th { text-align:left; font-family:ui-monospace,monospace; font-size:10px; letter-spacing:.12em; color:var(--muted); padding:6px 8px; border-bottom:1px solid var(--line); }
+    .plan td { padding:9px 8px; border-bottom:1px solid var(--hair); }
+    .plan tr:last-child td { border-bottom:0; }
+    @media (max-width:860px){ aside{ display:none; } }
+  </style>
+</head>
+<body>
+<div class="shell">
+  <aside>
+    <div class="brand">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="18" width="92" height="84" rx="10" fill="none" stroke="#F2F5F0" stroke-width="11"/><path d="M14 44H106" stroke="#69BE28" stroke-width="11"/><circle cx="60" cy="80" r="12" fill="#69BE28"/></svg>
+      <span class="wm">Roam<em>Gate</em></span>
+    </div>
+    <div class="navsec">COMMAND</div>
+    <div class="navitem active">Live Ops</div>
+    <div class="navitem" onclick="location.href='index.html'">Ops Console</div>
+    <div class="navitem" onclick="location.href='fan.html'">Fan App Preview</div>
+    <div class="navsec">CONFIG</div>
+    <div class="navitem">Venue Model</div>
+    <div class="navitem">API &amp; Tokens</div>
+    <div class="sidefoot">v1.4.2 · deterministic core<br/>no training data stored<br/>Rule 15.2 compliant</div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div>
+        <div class="eyebrow">LIVE OPS — RIVERVIEW STADIUM (DEMO)</div>
+        <h1>Sunday Night · Ingress Window</h1>
+      </div>
+      <div class="top-right">
+        <div class="pill"><div id="apiDot" class="pdot"></div><span id="apiTxt">API SYNCED</span></div>
+        <div class="pill" style="color:var(--muted)">EN ▾</div>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"><div class="kpi"><div class="lbl">LOADING BENCHMARK…</div></div></div>
+
+    <div class="section">
+      <div class="sec-label">GATE STATUS — WAIT MINUTES / THROUGHPUT</div>
+      <div class="gategrid" id="gategrid"></div>
+      <div class="controls">
+        <button class="act" onclick="spikeCongestion()">Simulate congestion spike (+220)</button>
+        <button class="sec" onclick="toggleOutage()">Toggle Gate-B cellular outage</button>
+        <button class="sec" onclick="runRebalance()">Compute staff rebalance plan</button>
+        <button class="dgr" onclick="resetSim()">Reset</button>
+      </div>
+    </div>
+
+    <div class="section" id="planWrap" style="display:none">
+      <div class="sec-label">REBALANCE PLAN — LAST COMPUTED</div>
+      <div class="plan" id="planOut"></div>
+    </div>
+
+    <div class="section">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="sec-label" style="margin:0">DECISION LOG — THIS SESSION</div>
+        <span style="font-family:ui-monospace,monospace;font-size:10px;color:var(--info)">LOCAL SIM CLOCK</span>
+      </div>
+      <div class="feed" id="feed"></div>
+    </div>
+    <div style="padding:28px;font-size:11px;color:var(--muted);text-align:center">RoamGate Live Ops · demo venue · <a href="index.html" style="color:var(--accent)">classic console</a> · <a href="fan.html" style="color:var(--accent)">fan app</a></div>
+  </main>
+</div>
+
+<script src="engine.js"></script>
+<script>
+"use strict";
+let apiOnline=false;
+async function api(path,opts){ const r=await fetch(path,opts); if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }
+async function checkApi(){ try{ await api("/v1/health"); apiOnline=true; }catch(e){ apiOnline=false; }
+  document.getElementById("apiDot").className="pdot"+(apiOnline?"":" off");
+  document.getElementById("apiTxt").textContent=apiOnline?"API SYNCED":"EMBEDDED ENGINE";
+}
+/* ---- Live gate scenario ---- */
+function initialGates(){ return [
+  {gate_id:"Gate-A",zone:"North Plaza",open_lanes:4,queue_length:280,service_rate_per_lane_per_min:18.0,online:true},
+  {gate_id:"Gate-B",zone:"East Concourse",open_lanes:3,queue_length:110,service_rate_per_lane_per_min:18.0,online:true},
+  {gate_id:"Gate-C",zone:"South Terrace",open_lanes:4,queue_length:65,service_rate_per_lane_per_min:18.0,accessibility_lane:true,online:true},
+  {gate_id:"Gate-D",zone:"West Concourse",open_lanes:4,queue_length:95,service_rate_per_lane_per_min:18.0,accessibility_lane:true,online:true},
+];}
+let gates=initialGates();
+let log=[];
+function now(){ const d=new Date(); return d.toTimeString().slice(0,5); }
+function addLog(text,color,tag){ log.unshift({t:now(),text,color,tag}); if(log.length>30) log.pop(); renderFeed(); }
+function renderFeed(){
+  document.getElementById("feed").innerHTML = log.length? log.map(e=>`
+    <div class="frow"><span class="ftime">${e.t}</span><div class="fdot" style="background:${e.color}"></div>
+    <span class="ftext">${esc(e.text)}</span><span class="ftag" style="color:${e.color}">${e.tag}</span></div>`).join("")
+    : '<div class="frow"><span class="ftext" style="color:var(--muted)">No events yet this session.</span></div>';
+}
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function renderGates(){
+  const max=Math.max(...gates.map(g=>Number.isFinite(waitMin(g))?waitMin(g):60),1);
+  document.getElementById("gategrid").innerHTML=gates.map(g=>{
+    const w=waitMin(g);
+    const pct = g.online? Math.min(100,(Number.isFinite(w)?w:60)/max*100):100;
+    const col = !g.online?"var(--bad)":(w>12?"var(--warn)":"var(--good)");
+    return `<div class="gcard${!g.online?' bad':''}">
+      <div class="ghead"><span class="gname">${esc(g.gate_id)}</span><div class="gdot" style="background:${g.online?col:'var(--bad)'}"></div></div>
+      <div class="wait">${g.online?Math.round(w)+'<small> min</small>':'<span style="font-size:18px">OFFLINE</span>'}</div>
+      <div class="bar"><i style="width:${pct}%;background:${col};opacity:${g.online?1:.4}"></i></div>
+      <div class="meta">${g.open_lanes} lanes · ${g.queue_length.toLocaleString()} queued · ${esc(g.zone)}</div>
+      <div class="controls" style="margin-top:12px">
+        <button class="sec" onclick="bump('${g.gate_id}',120)">+120 queue</button>
+        <button class="sec" onclick="toggleGate('${g.gate_id}')">${g.online?"Drop network":"Restore"}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+function gatePayload(){ return gates.map(g=>({gate_id:g.gate_id,zone:g.zone,open_lanes:g.open_lanes,queue_length:g.queue_length,
+  service_rate_per_lane_per_min:g.service_rate_per_lane_per_min,accessibility_lane:!!g.accessibility_lane,online:!!g.online})); }
+function bump(id,n){ const g=gates.find(x=>x.gate_id===id); g.queue_length+=n; addLog(`${id} queue +${n} (simulated crowd surge)`,'var(--warn)','MANUAL'); renderGates(); }
+function spikeCongestion(){ bump("Gate-A",220); }
+function toggleGate(id){ const g=gates.find(x=>x.gate_id===id); g.online=!g.online;
+  addLog(`${id} ${g.online?"back online":"lost connectivity"} — ${g.online?"fans resumed":"fans rerouted, offline tokens enabled"}`,
+    g.online?'var(--good)':'var(--bad)','AUTO'); renderGates(); }
+function toggleOutage(){ toggleGate("Gate-B"); }
+async function runRebalance(){
+  const payload={gates:gatePayload(),spare_staff:2};
+  try{
+    const out = apiOnline? await api("/v1/rebalance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}) : {actions:rebalance(payload.gates,2)};
+    const acts=out.actions||[];
+    document.getElementById("planWrap").style.display=acts.length?"block":"none";
+    document.getElementById("planOut").innerHTML = acts.length? `<table><tr><th>Gate</th><th>Action</th><th>Lanes</th><th>Wait before</th><th>Wait after</th></tr>`+
+      acts.map(a=>`<tr><td>${esc(a.gate_id)}</td><td>${esc(a.action)}</td><td>${a.new_open_lanes}</td><td>${(+a.wait_before_min).toFixed(1)}m</td><td>${(+a.wait_after_min).toFixed(1)}m</td></tr>`).join("")+"</table>"
+      : '<p style="color:var(--muted);font-size:13px;margin:0">No eligible online gates.</p>';
+    acts.forEach(a=>{ const g=gates.find(x=>x.gate_id===a.gate_id); if(g) g.open_lanes=a.new_open_lanes; });
+    addLog(`Rebalance plan applied: ${acts.length} lane action(s) across ${[...new Set(acts.map(a=>a.gate_id))].join(", ")||"none"}`,'var(--accent)','PLANNER');
+    renderGates();
+  }catch(e){ addLog("Rebalance failed: "+e.message,'var(--bad)','ERROR'); }
+}
+function resetSim(){ gates=initialGates(); log=[]; document.getElementById("planWrap").style.display="none"; addLog("Scenario reset to baseline ingress","var(--info)","RESET"); renderGates(); }
+/* ---- KPI strip: verified 60k benchmark ---- */
+async function loadKpis(){
+  try{
+    const r = apiOnline? await api("/v1/replay-60k") : runReplay();
+    const worst = gates.reduce((a,b)=> waitMin(a)>=waitMin(b)?a:b);
+    const worstOffline = !worst.online;
+    document.getElementById("kpis").innerHTML=`
+      <div class="kpi"><div class="lbl">FANS ROUTED · 60K BENCH</div><div class="num">${r.fans_rerouted.toLocaleString()}</div><div class="sub good">rerouted off congested lanes</div></div>
+      <div class="kpi"><div class="lbl">AVG WAIT SAVED</div><div class="num" style="color:var(--accent)">−${r.avg_wait_reduction_pct}%</div><div class="sub">${r.baseline_avg_wait_min} → ${r.roamgate_avg_wait_min} min avg</div></div>
+      <div class="kpi"><div class="lbl">OFFLINE TOKENS ISSUED</div><div class="num">${r.offline_qr_tokens_issued.toLocaleString()}</div><div class="sub">during ${r.outage_gate_id} outage window</div></div>
+      <div class="kpi${worstOffline?' bad':''}"><div class="lbl">${worstOffline?'CRITICAL GATE':'WATCH GATE'}</div><div class="num" style="font-size:30px;padding-top:8px">${esc(worst.gate_id)} ${worstOffline?'OFFLINE':Math.round(waitMin(worst))+' min'}</div><div class="sub">${worstOffline?'rerouting fans now':'live queue estimate'}</div></div>`;
+  }catch(e){ document.getElementById("kpis").innerHTML='<div class="kpi"><div class="lbl">BENCHMARK UNAVAILABLE</div></div>'; }
+}
+/* ---- Live tick: queues drain at service rate ---- */
+setInterval(()=>{
+  gates.forEach(g=>{
+    if(g.online){ g.queue_length=Math.max(0,g.queue_length-Math.round(g.open_lanes*g.service_rate_per_lane_per_min*0.5)); }
+  });
+  renderGates();
+},5000);
+(async()=>{ await checkApi(); renderGates(); renderFeed(); loadKpis(); addLog("Live Ops session started — engine "+(apiOnline?"API":"embedded JS")+" active",'var(--info)','SYSTEM'); setInterval(loadKpis,60000); })();
+</script>
+</body>
+</html>
