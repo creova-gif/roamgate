@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RoamGate — Offline-First Venue Flow Simulator</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; background: #0f172a; color: #f1f5f9; }
+    .card { background: #1e293b; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; border: 1px solid #334155; }
+    button { background: #38bdf8; color: #0f172a; border: 0; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; margin-right: 0.5rem; }
+    select { background: #0f172a; color: #f1f5f9; border: 1px solid #475569; padding: 0.45rem; border-radius: 6px; margin-right: 0.75rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; }
+    .badge { display: inline-block; padding: 0.2rem 0.55rem; border-radius: 999px; font-size: 0.75rem; background: #0ea5e9; color: #082f49; font-weight: 700; }
+    .warn { background: #f59e0b; color: #451a03; }
+  </style>
+</head>
+<body>
+  <h1>RoamGate <span class="badge">Live Simulation Demo</span></h1>
+  <p>Neutral multi-sport venue demo (no trademarked league assets). Simulates gate spikes, offline QR fallback, staff rebalancing, and localized fan rerouting.</p>
+  <div class="card">
+    <label>Fan Locale:
+      <select id="locale">
+        <option value="en">English (en)</option>
+        <option value="es">Español (es)</option>
+        <option value="pt">Português (pt)</option>
+        <option value="fr">Français (fr)</option>
+        <option value="de">Deutsch (de)</option>
+        <option value="ja">日本語 (ja)</option>
+      </select>
+    </label>
+    <button onclick="spikeGate()">Simulate Gate A Congestion Spike</button>
+    <button onclick="toggleOffline()">Toggle Gate B Network Drop</button>
+    <button onclick="resetSim()">Reset</button>
+  </div>
+  <div id="gates" class="grid"></div>
+  <div class="card" id="recommendation"></div>
+  <script>
+    const initial = () => ([
+      { id: "Gate-A", zone: "North Plaza", lanes: 4, queue: 280, online: true },
+      { id: "Gate-B", zone: "East Concourse", lanes: 3, queue: 110, online: true },
+      { id: "Gate-C", zone: "South Terrace", lanes: 4, queue: 65, online: true },
+    ]);
+    let gates = initial();
+    const msgs = {
+      en: (g, w, s) => `Route fan to ${g.id} (${g.zone}) — est. ${w} min wait (saves ${s} min). Offline QR pass cached.`,
+      es: (g, w, s) => `Redirigir a ${g.id} (${g.zone}) — espera est. ${w} min (ahorra ${s} min). Pase QR offline guardado.`,
+      pt: (g, w, s) => `Redirecionar para ${g.id} (${g.zone}) — espera est. ${w} min (economiza ${s} min). Passe QR offline salvo.`,
+      fr: (g, w, s) => `Diriger vers ${g.id} (${g.zone}) — attente est. ${w} min (gain ${s} min). Pass QR hors ligne enregistré.`,
+      de: (g, w, s) => `Umleiten zu ${g.id} (${g.zone}) — gesch. ${w} Min. (${s} Min. gespart). Offline-QR gespeichert.`,
+      ja: (g, w, s) => `${g.id}（${g.zone}）へ誘導 — 待ち時間 約${w}分（${s}分短縮）。オフラインQR保存済。`,
+    };
+    function waitMin(g) { return g.online ? +(g.queue / (g.lanes * 18)).toFixed(1) : Infinity; }
+    function render() {
+      const loc = document.getElementById("locale").value;
+      document.getElementById("gates").innerHTML = gates.map(g => {
+        const w = waitMin(g);
+        return `<div class="card">
+          <h3>${g.id} ${g.online ? '<span class="badge">ONLINE</span>' : '<span class="badge warn">OFFLINE FALLBACK</span>'}</h3>
+          <p>Zone: ${g.zone}<br/>Open lanes: ${g.lanes}<br/>Queue: ${g.queue} fans<br/>Est. wait: <strong>${Number.isFinite(w) ? w + " min" : "Queued locally"}</strong></p>
+        </div>`;
+      }).join("");
+      const online = gates.filter(g => g.online);
+      const best = online.reduce((a, b) => waitMin(a) < waitMin(b) ? a : b);
+      const worst = online.reduce((a, b) => waitMin(a) > waitMin(b) ? a : b);
+      const saved = Math.max(0, +(waitMin(worst) - waitMin(best) - 1.5).toFixed(1));
+      document.getElementById("recommendation").innerHTML = `<strong>Next-Best Routing Action:</strong> ${msgs[loc](best, waitMin(best), saved)}`;
+    }
+    function spikeGate() { gates[0].queue += 220; render(); }
+    function toggleOffline() { gates[1].online = !gates[1].online; render(); }
+    function resetSim() { gates = initial(); render(); }
+    document.getElementById("locale").addEventListener("change", render);
+    render();
+  </script>
+</body>
+</html>

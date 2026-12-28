@@ -1,0 +1,9 @@
+[project]
+name = "roamgate"
+version = "0.1.0"
+description = "Offline-resilient venue operations, fan-flow routing, and localized micro-commerce engine"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
