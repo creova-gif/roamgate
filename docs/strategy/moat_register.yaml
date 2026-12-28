@@ -1,0 +1,29 @@
+project: roamgate
+category: live-event-ops-and-localized-commerce
+license_model: open-core
+target_challenge: nfl-innovation-hub-2027
+moats:
+  - id: M1
+    name: Deterministic Offline-First Fallback Protocol
+    type: technical-reliability
+    maturity: M2
+    evidence: "Unit-tested SHA-256 compact QR fallback tokens + 30-min outage replay (9,369 tokens issued during Gate-B brownout)"
+    next_gate: M3 (hardware scanner / BLE beacon pilot at campus event)
+  - id: M2
+    name: Cross-Venue Ingress & Outage Benchmark Suite
+    type: data-benchmark
+    maturity: M2
+    evidence: "60,000-seat replay reduces avg wait by 48.5% and peak wait by 77.0%"
+    next_gate: M3 (calibrate with 2+ real live-event arrival logs)
+  - id: M3
+    name: Congestion-Gated Contextual Commerce Yield
+    type: ecosystem-workflow
+    maturity: M1
+    evidence: "0 wait-gated offers triggered only at low-queue concourses"
+    next_gate: M2 (F&B POS webhook adapter + conversion tracking)
+  - id: M4
+    name: Rule-15.2 Zero-Training Compliance Architecture
+    type: regulatory-trust
+    maturity: M2
+    evidence: "Zero ML/LLM fine-tuning on organizer/sponsor data; auditable deterministic queue math"
+    next_gate: M3 (third-party security & SOC 2 readiness checklist)
