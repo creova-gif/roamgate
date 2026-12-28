@@ -16,7 +16,8 @@ _Updated 2026-12-28. Statuses: Not started → Investigating → In progress →
 | Pitch deck PDF + script | Verified | 9-slide deck, shot-by-shot script | visual review | `a216d3b` | repo artifact |
 | Brand kit (Paper) | Verified | 14 boards, ~48 tokens, 3 pages | structure verified | n/a (Paper) | app.paper.design |
 | Brand reskin (site+demo+deck) | Verified | tokens mapped to CSS | visual | `b34c55f` | Pages live |
-| Governance docs (this set) | PR open | audit, architecture, design audit, release readiness, tracker, PR template | docs only | this branch | — |
+| Governance docs | Verified | audit, architecture, design audit, release readiness, tracker, PR template | docs only | PR #1 (merged `31520a8`) | n/a |
+| Site SEO/OG + 404 | Verified | meta descriptions, OG/Twitter cards, og-image.png, favicon, JSON-LD, robots, sitemap, branded 404 | 8/8 tests | PR #2 (merged `532f552`), PR #3 (merged `855e4e7`) | Pages live, verified 200/404 |
 
 ## Blocked on humans / externals
 
