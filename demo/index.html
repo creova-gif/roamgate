@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <title>RoamGate Ops Console — Offline-First Venue Flow Simulator</title>
+  <meta name="description" content="Live RoamGate ops console: gate queues, congestion spikes, cellular outages, accessibility-aware fan routing, staff rebalancing, and the verified 60k-seat benchmark." />
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+  <style>
+    :root { --bg:#0B1220; --panel:#111A24; --panel2:#17222F; --line:#26344A; --text:#F2F5F0; --muted:#8A97A5; --accent:#69BE28; --accent-ink:#0B1220; --good:#69BE28; --warn:#F5A623; --bad:#F87171; --font-display:'Archivo',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; }
+    * { box-sizing:border-box; }
+    body { font-family: var(--font-body); margin:0; background:var(--bg); color:var(--text); }
+    header { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:5; }
+    header h1 { font-family: var(--font-display); font-weight:900; letter-spacing:-.02em; font-size:1.3rem; margin:0; }
+    header h1 em { font-style:normal; color:var(--accent); }
+    .pill { font-size:.72rem; font-weight:700; padding:.25rem .7rem; border-radius:999px; letter-spacing:.04em; }
+    .pill.ok { background:#052e22; color:var(--good); border:1px solid #14532d; }
+    .pill.off { background:#3A2A0E; color:var(--warn); border:1px solid #7c2d12; }
+    main { padding:1.25rem 1.5rem 3rem; max-width:1200px; margin:0 auto; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1rem 1.15rem; }
+    .card h3 { margin:.1rem 0 .6rem; font-family:var(--font-display); font-weight:800; font-size:.95rem; }
+    .card p { margin:.25rem 0; color:var(--muted); font-size:.85rem; line-height:1.5; }
+    .card strong { color:var(--text); }
+    button, select { font:inherit; }
+    button { background:var(--accent); color:var(--accent-ink); border:0; padding:.55rem .9rem; border-radius:8px; font-weight:700; cursor:pointer; }
+    button.secondary { background:var(--panel2); color:var(--text); border:1px solid var(--line); }
+    button.danger { background:#7f1d1d; color:#fecaca; }
+    button:disabled { opacity:.5; cursor:default; }
+    select { background:var(--panel2); color:var(--text); border:1px solid var(--line); padding:.45rem .6rem; border-radius:8px; }
+    .controls { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
+    .badge { display:inline-block; padding:.15rem .55rem; border-radius:999px; font-size:.72rem; font-weight:700; }
+    .badge.online { background:#052e22; color:var(--good); }
+    .badge.offline { background:#3A2A0E; color:var(--warn); }
+    .badge.acc { background:var(--panel2); color:var(--accent); }
+    .metric { font-family:var(--font-display); font-size:1.6rem; font-weight:900; }
+    .metric small { font-size:.75rem; color:var(--muted); font-weight:500; display:block; }
+    .delta-good { color:var(--good); } .delta-bad { color:var(--bad); }
+    table { width:100%; border-collapse:collapse; font-size:.85rem; }
+    th, td { text-align:left; padding:.4rem .5rem; border-bottom:1px solid var(--line); }
+    th { color:var(--muted); font-weight:600; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.8rem; }
+    .note { color:var(--muted); font-size:.8rem; }
+    #fanResult .route-msg { font-family:var(--font-display); font-size:1.05rem; font-weight:800; letter-spacing:-.01em; }
+    footer { color:var(--muted); font-size:.78rem; padding:1.5rem; text-align:center; }
+    a { color:var(--accent); }
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+    @media (max-width:800px){ .two-col{ grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<header>
+  <svg width="26" height="26" viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="18" width="92" height="84" rx="10" fill="none" stroke="#F2F5F0" stroke-width="11"/><path d="M14 44H106" stroke="#69BE28" stroke-width="11"/><circle cx="60" cy="80" r="12" fill="#69BE28"/></svg>
+  <h1>Roam<em>Gate</em> Ops Console</h1>
+  <span id="apiPill" class="pill off">API: CHECKING…</span>
+  <span class="pill ok" style="background:#1e293b;color:var(--muted)">Neutral demo venue — no league marks</span>
+  <span style="flex:1"></span>
+  <label class="note">Fan locale
+    <select id="locale">
+      <option value="en">English</option><option value="es">Español</option>
+      <option value="pt">Português</option><option value="fr">Français</option>
+      <option value="de">Deutsch</option><option value="ja">日本語</option>
+    </select>
+  </label>
+</header>
+<main>
+  <div class="controls">
+    <button onclick="spikeCongestion()">Simulate Gate-A congestion spike (+220)</button>
+    <button class="secondary" onclick="toggleOutage()">Toggle Gate-B cellular outage</button>
+    <button class="secondary" onclick="runRebalance()">Compute staff rebalance plan</button>
+    <button class="secondary" onclick="runBenchmark()">Run 60k-seat benchmark</button>
+    <button class="danger" onclick="resetSim()">Reset</button>
+  </div>
+
+  <h2 style="font-size:1rem;color:var(--muted)">Live Gate Grid</h2>
+  <div id="gates" class="grid" style="margin-bottom:1.25rem"></div>
+
+  <div class="two-col">
+    <div class="card" id="fanResult">
+      <h3>Fan Routing Decision</h3>
+      <p class="note">Picks the lowest-total-time gate for the next arriving fan, with offline QR fallback token and wait-gated offer.</p>
+      <div id="fanOut"><p class="note">Press “Compute staff rebalance plan” or load a scenario, then request a route.</p></div>
+      <div style="margin-top:.75rem">
+        <label class="note">Fan at gate
+          <select id="fanGate"></select>
+        </label>
+        <label class="note" style="margin-left:.75rem"><input type="checkbox" id="fanA11y"> accessibility lane required</label>
+        <button style="margin-left:.75rem" onclick="routeFan()">Route fan →</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Staff Rebalance Plan</h3>
+      <div id="rebalanceOut"><p class="note">No plan computed yet.</p></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:1rem">
+    <h3>Verified Benchmark — 60,000-seat ingress + 30-min Gate-B outage</h3>
+    <p class="note">Deterministic replay (<span class="mono">benchmarks/ingress_60k.py</span>). Metrics below are computed live by the engine in this page when the API is unreachable — identical math, zero training on organizer data (Rule 15.2).</p>
+    <div id="benchOut"><p class="note">Run the benchmark to populate.</p></div>
+  </div>
+</main>
+<footer>
+  RoamGate · deterministic core (<span class="mono">src/roamgate/core.py</span>) · MIT core + /ee federation ·
+  <a href="../">marketing site</a> · <a href="fan.html">fan app</a> · <a href="ops.html">live ops</a> · API spec: <span class="mono">/v1/openapi.json</span> (self-hosted server only)
+</footer>
+
+<script src="engine.js"></script>
+<script>
+"use strict";
+/* ================= API layer: prefer live API, fall back to embedded engine ================= */
+let apiOnline=false;
+async function api(path, opts){
+  const r = await fetch(path, opts);
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+async function checkApi(){
+  try{ const h=await api("/v1/health"); apiOnline=true; setPill(true); return h; }
+  catch(e){ apiOnline=false; setPill(false); return null; }
+}
+function setPill(on){
+  const p=document.getElementById("apiPill");
+  p.textContent = on?"API: CONNECTED":"API: OFFLINE — EMBEDDED ENGINE";
+  p.className = "pill "+(on?"ok":"off");
+}
+const DEMO_OFFERS=[
+  {offer_id:"fnb-fastlane",category:"fnb",zone:"South",min_wait_trigger_min:0,max_wait_trigger_min:6,
+   title_by_locale:{en:"10% off cold drinks — South Plaza",es:"10% desc. en bebidas — Plaza Sur",pt:"10% off bebidas — Praça Sul",fr:"-10% boissons — Place Sud",de:"10% auf Getränke — Südplatz",ja:"南プラザでドリンク10%引き"},redemption_code:"SOUTH10"},
+  {offer_id:"merch-express",category:"merch",zone:"West",min_wait_trigger_min:0,max_wait_trigger_min:6,
+   title_by_locale:{en:"Express pickup at West kiosk",es:"Recogida exprés en Quiosco Oeste",pt:"Retirada expressa no Quiosque Oeste",fr:"Retrait express Kiosque Ouest",de:"Express-Abholung West-Kiosk",ja:"西キオスクで express 受取"},redemption_code:"WESTFAST"},
+];
+/* ================= Demo state ================= */
+function initialGates(){ return [
+  {gate_id:"Gate-A",zone:"North Plaza",open_lanes:4,queue_length:280,service_rate_per_lane_per_min:18.0,online:true},
+  {gate_id:"Gate-B",zone:"East Concourse",open_lanes:3,queue_length:110,service_rate_per_lane_per_min:18.0,online:true},
+  {gate_id:"Gate-C",zone:"South Terrace",open_lanes:4,queue_length:65,service_rate_per_lane_per_min:18.0,accessibility_lane:true,online:true},
+];}
+let gates=initialGates();
+let fanSeq=0;
+function locale(){ return document.getElementById("locale").value; }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function renderGates(){
+  document.getElementById("gates").innerHTML = gates.map(g=>{
+    const w=waitMin(g);
+    return `<div class="card">
+      <h3>${esc(g.gate_id)} ${g.online?'<span class="badge online">ONLINE</span>':'<span class="badge offline">OFFLINE</span>'} ${g.accessibility_lane?'<span class="badge acc">A11Y</span>':''}</h3>
+      <p>Zone: ${esc(g.zone)}<br>Open lanes: ${g.open_lanes}<br>Queue: ${g.queue_length} fans<br>Est. wait: <strong>${Number.isFinite(w)?w.toFixed(1)+" min":"degraded (offline scan)"}</strong></p>
+      <p>
+        <button class="secondary" onclick="spikeGate('${g.gate_id}')">+220 queue</button>
+        <button class="secondary" onclick="toggleGate('${g.gate_id}')">${g.online?"Drop network":"Restore network"}</button>
+      </p>
+    </div>`;
+  }).join("");
+  const sel=document.getElementById("fanGate");
+  const cur=sel.value;
+  sel.innerHTML = gates.map(g=>`<option value="${g.gate_id}">${g.gate_id}</option>`).join("");
+  if([...sel.options].some(o=>o.value===cur)) sel.value=cur;
+}
+function gatePayload(){ return gates.map(g=>({gate_id:g.gate_id,zone:g.zone,open_lanes:g.open_lanes,queue_length:g.queue_length,
+  service_rate_per_lane_per_min:g.service_rate_per_lane_per_min,accessibility_lane:!!g.accessibility_lane,online:!!g.online})); }
+function spikeGate(id){ const g=gates.find(x=>x.gate_id===id); if(g) g.queue_length+=220; renderGates(); }
+function spikeCongestion(){ spikeGate("Gate-A"); }
+function toggleGate(id){ const g=gates.find(x=>x.gate_id===id); if(g) g.online=!g.online; renderGates(); }
+function toggleOutage(){ toggleGate("Gate-B"); }
+function resetSim(){ gates=initialGates(); fanSeq=0; document.getElementById("fanOut").innerHTML='<p class="note">Press “Compute staff rebalance plan” or load a scenario, then request a route.</p>'; document.getElementById("rebalanceOut").innerHTML='<p class="note">No plan computed yet.</p>'; document.getElementById("benchOut").innerHTML='<p class="note">Run the benchmark to populate.</p>'; renderGates(); }
+async function runRebalance(){
+  const payload={gates:gatePayload(),spare_staff:2};
+  try{
+    const out = apiOnline? await api("/v1/rebalance",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)}) : {actions:rebalance(payload.gates,2)};
+    const acts=out.actions||[];
+    document.getElementById("rebalanceOut").innerHTML = acts.length? `<table><tr><th>Gate</th><th>Action</th><th>Lanes</th><th>Wait before</th><th>Wait after</th></tr>`+
+      acts.map(a=>`<tr><td>${esc(a.gate_id)}</td><td>${esc(a.action)}</td><td>${a.new_open_lanes}</td><td>${(+a.wait_before_min).toFixed(1)}m</td><td>${(+a.wait_after_min).toFixed(1)}m</td></tr>`).join("")+"</table>"
+      : '<p class="note">No eligible online gates for rebalancing.</p>';
+    acts.forEach(a=>{ const g=gates.find(x=>x.gate_id===a.gate_id); if(g) g.open_lanes=a.new_open_lanes; });
+    renderGates();
+  }catch(e){ document.getElementById("rebalanceOut").innerHTML=`<p class="note">Error: ${esc(e.message)}</p>`; }
+}
+async function routeFan(){
+  const payload={venue_id:"demo-bowl",fan_id:`fan-${++fanSeq}`,current_gate_id:document.getElementById("fanGate").value,
+    locale:locale(),requires_accessibility:document.getElementById("fanA11y").checked,gates:gatePayload(),offers:DEMO_OFFERS};
+  try{
+    const rec = apiOnline? await api("/v1/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+                        : recommend(payload);
+    const off=rec.contextual_offer?`<p>🎟 Offer: <strong>${esc(rec.contextual_offer.title)}</strong> <span class="mono">${esc(rec.contextual_offer.redemption_code)}</span></p>`:"";
+    document.getElementById("fanOut").innerHTML=`
+      <p class="route-msg">${esc(rec.message)}</p>
+      <p>Recommended gate: <strong>${esc(rec.recommended_gate_id)}</strong> · est. wait <strong>${fmt(rec.estimated_wait_min)} min</strong> · saves <strong>${fmt(rec.time_saved_min)} min</strong></p>
+      <p>Offline QR fallback token: <span class="mono">${esc(rec.fallback_offline_qr_token)}</span></p>${off}`;
+  }catch(e){ document.getElementById("fanOut").innerHTML=`<p class="note">Error: ${esc(e.message)}</p>`; }
+}
+function benchHtml(r){
+  const row=(k,v,cls="")=>`<tr><td>${k}</td><td class="${cls}">${v}</td></tr>`;
+  return `<table>
+    ${row("Seats / duration", `${r.total_seats.toLocaleString()} · ${r.duration_min} min`)}
+    ${row("Outage", `${r.outage_gate_id} offline min ${r.outage_window_min[0]}–${r.outage_window_min[1]}`)}
+    ${row("Avg wait — baseline → RoamGate", `${r.baseline_avg_wait_min} → ${r.roamgate_avg_wait_min} min`,"delta-good")}
+    ${row("Avg wait reduction", `${r.avg_wait_reduction_pct}% reduction`,"delta-good")}
+    ${row("Peak wait — baseline → RoamGate", `${r.baseline_peak_wait_min} → ${r.roamgate_peak_wait_min} min`,"delta-good")}
+    ${row("Peak wait reduction", `${r.peak_wait_reduction_pct}% reduction`,"delta-good")}
+    ${row("Fans dynamically rerouted", r.fans_rerouted.toLocaleString())}
+    ${row("Offline QR tokens issued", r.offline_qr_tokens_issued.toLocaleString())}
+    ${row("Contextual offers triggered", r.contextual_offers_triggered.toLocaleString())}
+    ${row("Queue remaining @T+90 — baseline → RoamGate", `${r.baseline_remaining_queue.toLocaleString()} → ${r.roamgate_remaining_queue.toLocaleString()}`,"delta-good")}
+    <tr><td>Engine</td><td class="note">${esc(r.engine||"roamgate-python (live API)")}</td></tr>
+  </table>`;
+}
+async function runBenchmark(){
+  const el=document.getElementById("benchOut");
+  el.innerHTML='<p class="note">Running deterministic 90-minute replay (~1s)…</p>';
+  try{
+    const r = apiOnline? await api("/v1/replay-60k") : runReplay();
+    el.innerHTML=benchHtml(r);
+  }catch(e){ el.innerHTML=`<p class="note">Benchmark error: ${esc(e.message)}</p>`; }
+}
+(async()=>{
+  await checkApi();
+  renderGates();
+})();
+document.getElementById("locale").addEventListener("change",()=>{/* messages render per-request */});
+</script>
+</body>
+</html>

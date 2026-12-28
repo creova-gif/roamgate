@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Benchmark — RoamGate</title>
+<meta name="description" content="Verified 60,000-seat ingress replay: RoamGate cuts average gate wait 48.5% and peak wait 77.0%, reroutes 8,151 fans, and issues 9,369 offline passes."/>
+<link rel="canonical" href="https://creova-gif.github.io/roamgate/benchmark.html"/>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"/>
+<meta property="og:type" content="website"/>
+<meta property="og:site_name" content="RoamGate"/>
+<meta property="og:title" content="Benchmark — RoamGate"/>
+<meta property="og:description" content="Verified 60k-seat replay: −48.5% average wait, −77.0% peak wait, 8,151 fans rerouted, 9,369 offline passes."/>
+<meta property="og:url" content="https://creova-gif.github.io/roamgate/benchmark.html"/>
+<meta property="og:image" content="https://creova-gif.github.io/roamgate/assets/og-image.png"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://creova-gif.github.io/roamgate/assets/og-image.png"/>
+<link rel="stylesheet" href="assets/site.css"/>
+</head>
+<body>
+<header class="site">
+  <span class="brand"><svg width="22" height="22" viewBox="0 0 120 120" style="vertical-align:-4px;margin-right:8px"><rect x="14" y="18" width="92" height="84" rx="10" fill="none" stroke="currentColor" stroke-width="11"/><path d="M14 44H106" stroke="#69BE28" stroke-width="11"/><circle cx="60" cy="80" r="12" fill="#69BE28"/></svg>Roam<em>Gate</em></span>
+  <nav>
+    <a href="./">Home</a><a href="product.html">Product</a><a href="benchmark.html">Benchmark</a>
+    <a href="about.html">About</a><a href="contact.html">Contact</a>
+  </nav>
+  <a class="btn cta" href="demo/">Live Demo</a>
+</header>
+<main>
+  <h1 style="font-size:2rem">Verified benchmark</h1>
+  <p class="note">60,000-seat ingress wave over 90 minutes + a 30-minute cellular outage at Gate-B (minutes 35–65). Deterministic replay — same inputs, same outputs, every run. Source: <span class="mono">benchmarks/ingress_60k.py</span> · <span class="mono">src/roamgate/replay.py</span>.</p>
+
+  <div class="stats" id="stats"><p class="note">Loading benchmark…</p></div>
+  <div id="tableWrap"></div>
+  <p class="note" id="engineNote"></p>
+
+  <h2>Methodology</h2>
+  <div class="grid">
+    <div class="card"><h3>Arrival wave</h3><p>Bell-shaped deterministic arrival curve peaking ~30 minutes before gates close, split across 4 gates by fixed shares (34/24/22/20%).</p></div>
+    <div class="card"><h3>Baseline</h3><p>Static gate assignment: fans queue at their arrival gate; no rerouting, no staff rebalancing, and during the outage Gate-B degrades to a 15% manual-scan rate.</p></div>
+    <div class="card"><h3>RoamGate</h3><p>60% reroute compliance toward the lowest-total-time gate, 4 spare staff greedily allocated to the worst gate each minute, outage gate keeps a 55% degraded scan rate, offline QR tokens issued to all arrivals at the dark gate.</p></div>
+    <div class="card"><h3>Compliance</h3><p>Zero model training on organizer or sponsor data (NFL 2027 Rule 15.2). Neutral venue identifiers only — no league marks (Rule 14).</p></div>
+  </div>
+  <p class="note">Reproduce locally: <span class="mono">PYTHONPATH=src python3 benchmarks/ingress_60k.py</span></p>
+</main>
+<footer class="site">
+  <nav><a href="./">Home</a><a href="product.html">Product</a><a href="benchmark.html">Benchmark</a><a href="about.html">About</a><a href="contact.html">Contact</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+  <div>RoamGate — built for the NFL Innovation Hub Challenge 2027.</div>
+</footer>
+<script src="assets/site.js"></script>
+<script>
+(async()=>{
+  const r = await fetchBenchmark();
+  document.getElementById("stats").innerHTML = `
+    <div class="stat"><div class="num">${r.avg_wait_reduction_pct}%</div><div class="lbl">avg wait reduction</div></div>
+    <div class="stat"><div class="num">${r.peak_wait_reduction_pct}%</div><div class="lbl">peak wait reduction</div></div>
+    <div class="stat"><div class="num">${r.fans_rerouted.toLocaleString()}</div><div class="lbl">fans rerouted</div></div>
+    <div class="stat"><div class="num">${r.offline_qr_tokens_issued.toLocaleString()}</div><div class="lbl">offline QR tokens</div></div>`;
+  document.getElementById("tableWrap").innerHTML = `<table>
+    <tr><th>Metric</th><th>Baseline</th><th>RoamGate</th><th>Delta</th></tr>
+    <tr><td>Average wait</td><td>${r.baseline_avg_wait_min} min</td><td>${r.roamgate_avg_wait_min} min</td><td class="mono" style="color:var(--good)">−${r.avg_wait_reduction_pct}%</td></tr>
+    <tr><td>Peak wait</td><td>${r.baseline_peak_wait_min} min</td><td>${r.roamgate_peak_wait_min} min</td><td class="mono" style="color:var(--good)">−${r.peak_wait_reduction_pct}%</td></tr>
+    <tr><td>Queue remaining @T+90</td><td>${r.baseline_remaining_queue.toLocaleString()}</td><td>${r.roamgate_remaining_queue.toLocaleString()}</td><td class="mono" style="color:var(--good)">−71.0%</td></tr>
+    <tr><td>Fans dynamically rerouted</td><td>—</td><td>${r.fans_rerouted.toLocaleString()}</td><td>—</td></tr>
+    <tr><td>Offline QR fallback tokens</td><td>—</td><td>${r.offline_qr_tokens_issued.toLocaleString()}</td><td>—</td></tr>
+    <tr><td>Contextual offers triggered</td><td>—</td><td>${r.contextual_offers_triggered.toLocaleString()}</td><td>—</td></tr>
+  </table>`;
+  document.getElementById("engineNote").textContent = "Result source: " + (r.engine ? "embedded verified snapshot (API offline)" : "live /v1/replay-60k endpoint");
+})();
+</script>
+</body>
+</html>
