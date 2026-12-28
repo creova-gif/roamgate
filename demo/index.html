@@ -3,24 +3,28 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <title>RoamGate Ops Console — Offline-First Venue Flow Simulator</title>
   <style>
-    :root { --bg:#0b1220; --panel:#111a2e; --panel2:#16213a; --line:#26334d; --text:#e6edf7; --muted:#8ea0c0; --accent:#38bdf8; --good:#34d399; --warn:#f59e0b; --bad:#f87171; }
+    :root { --bg:#0B1220; --panel:#111A24; --panel2:#17222F; --line:#26344A; --text:#F2F5F0; --muted:#8A97A5; --accent:#69BE28; --accent-ink:#0B1220; --good:#69BE28; --warn:#F5A623; --bad:#F87171; --font-display:'Archivo',system-ui,sans-serif; --font-body:'Inter',system-ui,sans-serif; }
     * { box-sizing:border-box; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin:0; background:var(--bg); color:var(--text); }
+    body { font-family: var(--font-body); margin:0; background:var(--bg); color:var(--text); }
     header { display:flex; align-items:center; gap:1rem; flex-wrap:wrap; padding:1rem 1.5rem; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:5; }
-    header h1 { font-size:1.15rem; margin:0; }
+    header h1 { font-family: var(--font-display); font-weight:900; letter-spacing:-.02em; font-size:1.3rem; margin:0; }
+    header h1 em { font-style:normal; color:var(--accent); }
     .pill { font-size:.72rem; font-weight:700; padding:.25rem .7rem; border-radius:999px; letter-spacing:.04em; }
     .pill.ok { background:#052e22; color:var(--good); border:1px solid #14532d; }
-    .pill.off { background:#3b1d0f; color:var(--warn); border:1px solid #7c2d12; }
+    .pill.off { background:#3A2A0E; color:var(--warn); border:1px solid #7c2d12; }
     main { padding:1.25rem 1.5rem 3rem; max-width:1200px; margin:0 auto; }
     .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:1rem; }
     .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:1rem 1.15rem; }
-    .card h3 { margin:.1rem 0 .6rem; font-size:.95rem; }
+    .card h3 { margin:.1rem 0 .6rem; font-family:var(--font-display); font-weight:800; font-size:.95rem; }
     .card p { margin:.25rem 0; color:var(--muted); font-size:.85rem; line-height:1.5; }
     .card strong { color:var(--text); }
     button, select { font:inherit; }
-    button { background:var(--accent); color:#082f49; border:0; padding:.55rem .9rem; border-radius:8px; font-weight:600; cursor:pointer; }
+    button { background:var(--accent); color:var(--accent-ink); border:0; padding:.55rem .9rem; border-radius:8px; font-weight:700; cursor:pointer; }
     button.secondary { background:var(--panel2); color:var(--text); border:1px solid var(--line); }
     button.danger { background:#7f1d1d; color:#fecaca; }
     button:disabled { opacity:.5; cursor:default; }
@@ -28,9 +32,9 @@
     .controls { display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; margin-bottom:1rem; }
     .badge { display:inline-block; padding:.15rem .55rem; border-radius:999px; font-size:.72rem; font-weight:700; }
     .badge.online { background:#052e22; color:var(--good); }
-    .badge.offline { background:#3b1d0f; color:var(--warn); }
-    .badge.acc { background:#1e293b; color:var(--accent); }
-    .metric { font-size:1.6rem; font-weight:800; }
+    .badge.offline { background:#3A2A0E; color:var(--warn); }
+    .badge.acc { background:var(--panel2); color:var(--accent); }
+    .metric { font-family:var(--font-display); font-size:1.6rem; font-weight:900; }
     .metric small { font-size:.75rem; color:var(--muted); font-weight:500; display:block; }
     .delta-good { color:var(--good); } .delta-bad { color:var(--bad); }
     table { width:100%; border-collapse:collapse; font-size:.85rem; }
@@ -38,7 +42,7 @@
     th { color:var(--muted); font-weight:600; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:.8rem; }
     .note { color:var(--muted); font-size:.8rem; }
-    #fanResult .route-msg { font-size:1rem; font-weight:600; }
+    #fanResult .route-msg { font-family:var(--font-display); font-size:1.05rem; font-weight:800; letter-spacing:-.01em; }
     footer { color:var(--muted); font-size:.78rem; padding:1.5rem; text-align:center; }
     a { color:var(--accent); }
     .two-col { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
@@ -47,7 +51,8 @@
 </head>
 <body>
 <header>
-  <h1>RoamGate Ops Console</h1>
+  <svg width="26" height="26" viewBox="0 0 120 120" aria-hidden="true"><rect x="14" y="18" width="92" height="84" rx="10" fill="none" stroke="#F2F5F0" stroke-width="11"/><path d="M14 44H106" stroke="#69BE28" stroke-width="11"/><circle cx="60" cy="80" r="12" fill="#69BE28"/></svg>
+  <h1>Roam<em>Gate</em> Ops Console</h1>
   <span id="apiPill" class="pill off">API: CHECKING…</span>
   <span class="pill ok" style="background:#1e293b;color:var(--muted)">Neutral demo venue — no league marks</span>
   <span style="flex:1"></span>

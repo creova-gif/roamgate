@@ -2,26 +2,29 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
 <title>RoamGate — Pitch Deck</title>
 <style>
   @page { size: 13.333in 7.5in; margin: 0; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif; color:#0f172a; }
+  body { font-family:Inter,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif; color:#0f172a; }
   .slide { width:13.333in; height:7.5in; page-break-after:always; padding:0.9in 1in; display:flex; flex-direction:column; justify-content:center; position:relative; background:#fff; }
   .slide.dark { background:#0b1220; color:#e6edf7; }
-  .kicker { font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#0284c7; font-weight:700; margin-bottom:14px; }
-  .dark .kicker { color:#38bdf8; }
-  h1 { font-size:52px; line-height:1.08; letter-spacing:-.02em; }
-  h2 { font-size:38px; letter-spacing:-.015em; line-height:1.15; margin-bottom:26px; }
+  .kicker { font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#2F7D1E; font-weight:700; margin-bottom:14px; }
+  .dark .kicker { color:#69BE28; }
+  h1 { font-family:Archivo,sans-serif; font-weight:900; font-size:52px; line-height:1.08; letter-spacing:-.02em; }
+  h2 { font-family:Archivo,sans-serif; font-weight:800; font-size:38px; letter-spacing:-.015em; line-height:1.15; margin-bottom:26px; }
   .sub { font-size:20px; color:#64748b; margin-top:20px; max-width:9in; line-height:1.5; }
   .dark .sub { color:#8ea0c0; }
-  .big { font-size:64px; font-weight:800; color:#0284c7; }
-  .dark .big { color:#38bdf8; }
+  .big { font-family:Archivo,sans-serif; font-weight:900; font-size:64px; color:#2F7D1E; }
+  .dark .big { color:#69BE28; }
   .stat-row { display:flex; gap:0.6in; margin-top:0.5in; }
   .stat { flex:1; }
-  .stat .n { font-size:44px; font-weight:800; color:#0284c7; }
+  .stat .n { font-family:Archivo,sans-serif; font-weight:900; font-size:44px; color:#2F7D1E; }
   .stat .l { font-size:15px; color:#64748b; margin-top:6px; line-height:1.4; }
   .dark .stat .l { color:#8ea0c0; }
+  .dark .stat .n { color:#69BE28; }
   .cols { display:flex; gap:.7in; margin-top:.3in; }
   .col { flex:1; background:#f1f5f9; border-radius:14px; padding:22px 26px; }
   .col h3 { font-size:19px; margin-bottom:10px; color:#0f172a; }
@@ -31,16 +34,16 @@
   th, td { text-align:left; padding:12px 14px; border-bottom:1px solid #e2e8f0; }
   th { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:#64748b; }
   td.num { font-weight:700; }
-  .good { color:#059669; font-weight:700; }
+  .good { color:#2F7D1E; font-weight:700; }
   .foot { position:absolute; bottom:.55in; left:1in; right:1in; display:flex; justify-content:space-between; font-size:13px; color:#94a3b8; }
   .dark .foot { color:#475569; }
-  .badge { display:inline-block; font-size:13px; font-weight:700; padding:5px 14px; border-radius:999px; background:#e0f2fe; color:#0369a1; margin-bottom:18px; }
-  .dark .badge { background:#082f49; color:#38bdf8; }
+  .badge { display:inline-block; font-size:13px; font-weight:700; padding:5px 14px; border-radius:999px; background:#E9F6E4; color:#2F7D1E; margin-bottom:18px; font-family:Archivo,sans-serif; letter-spacing:.03em; }
+  .dark .badge { background:#14532d; color:#69BE28; }
   .flow { display:flex; align-items:center; gap:.35in; margin-top:.4in; }
   .flow .node { flex:1; background:#f1f5f9; border-radius:12px; padding:18px 20px; }
   .flow .node b { display:block; font-size:17px; margin-bottom:6px; }
   .flow .node span { font-size:14px; color:#64748b; line-height:1.4; display:block; }
-  .flow .arrow { color:#0284c7; font-size:26px; font-weight:800; }
+  .flow .arrow { color:#2F7D1E; font-size:26px; font-weight:800; }
   ul.clean { padding-left:22px; }
   ul.clean li { font-size:17px; color:#334155; margin-bottom:12px; line-height:1.45; }
   .small { font-size:13px; color:#94a3b8; margin-top:.4in; }
