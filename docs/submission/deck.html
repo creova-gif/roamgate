@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<title>RoamGate — Pitch Deck</title>
+<style>
+  @page { size: 13.333in 7.5in; margin: 0; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif; color:#0f172a; }
+  .slide { width:13.333in; height:7.5in; page-break-after:always; padding:0.9in 1in; display:flex; flex-direction:column; justify-content:center; position:relative; background:#fff; }
+  .slide.dark { background:#0b1220; color:#e6edf7; }
+  .kicker { font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:#0284c7; font-weight:700; margin-bottom:14px; }
+  .dark .kicker { color:#38bdf8; }
+  h1 { font-size:52px; line-height:1.08; letter-spacing:-.02em; }
+  h2 { font-size:38px; letter-spacing:-.015em; line-height:1.15; margin-bottom:26px; }
+  .sub { font-size:20px; color:#64748b; margin-top:20px; max-width:9in; line-height:1.5; }
+  .dark .sub { color:#8ea0c0; }
+  .big { font-size:64px; font-weight:800; color:#0284c7; }
+  .dark .big { color:#38bdf8; }
+  .stat-row { display:flex; gap:0.6in; margin-top:0.5in; }
+  .stat { flex:1; }
+  .stat .n { font-size:44px; font-weight:800; color:#0284c7; }
+  .stat .l { font-size:15px; color:#64748b; margin-top:6px; line-height:1.4; }
+  .dark .stat .l { color:#8ea0c0; }
+  .cols { display:flex; gap:.7in; margin-top:.3in; }
+  .col { flex:1; background:#f1f5f9; border-radius:14px; padding:22px 26px; }
+  .col h3 { font-size:19px; margin-bottom:10px; color:#0f172a; }
+  .col p, .col li { font-size:15.5px; color:#475569; line-height:1.5; }
+  .col ul { padding-left:18px; }
+  table { border-collapse:collapse; width:100%; margin-top:.25in; font-size:17px; }
+  th, td { text-align:left; padding:12px 14px; border-bottom:1px solid #e2e8f0; }
+  th { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:#64748b; }
+  td.num { font-weight:700; }
+  .good { color:#059669; font-weight:700; }
+  .foot { position:absolute; bottom:.55in; left:1in; right:1in; display:flex; justify-content:space-between; font-size:13px; color:#94a3b8; }
+  .dark .foot { color:#475569; }
+  .badge { display:inline-block; font-size:13px; font-weight:700; padding:5px 14px; border-radius:999px; background:#e0f2fe; color:#0369a1; margin-bottom:18px; }
+  .dark .badge { background:#082f49; color:#38bdf8; }
+  .flow { display:flex; align-items:center; gap:.35in; margin-top:.4in; }
+  .flow .node { flex:1; background:#f1f5f9; border-radius:12px; padding:18px 20px; }
+  .flow .node b { display:block; font-size:17px; margin-bottom:6px; }
+  .flow .node span { font-size:14px; color:#64748b; line-height:1.4; display:block; }
+  .flow .arrow { color:#0284c7; font-size:26px; font-weight:800; }
+  ul.clean { padding-left:22px; }
+  ul.clean li { font-size:17px; color:#334155; margin-bottom:12px; line-height:1.45; }
+  .small { font-size:13px; color:#94a3b8; margin-top:.4in; }
+</style>
+</head>
+<body>
+
+<section class="slide dark">
+  <div class="kicker">NFL Innovation Hub Challenge 2027 · Intelligent Operations &amp; Decisioning</div>
+  <h1>RoamGate</h1>
+  <p class="sub">Offline-resilient venue operations and fan-flow routing — prevent gate gridlock, keep entry passes working through cellular brownouts, and turn queue slack into localized offers.</p>
+  <div class="foot"><span>creova-gif.github.io/roamgate</span><span>March 1, 2027 submission</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Problem</div>
+  <h2>60,000 fans. Four gates. One dead zone.</h2>
+  <div class="cols">
+    <div class="col"><h3>Gridlock</h3><p>Static gate assignments ignore live queue imbalance. One surge creates 60–90 min waits while adjacent gates sit idle.</p></div>
+    <div class="col"><h3>Brownouts</h3><p>Stadiums are RF-hostile. Ticket wallets, gate apps, and routing services degrade exactly when arrival peaks hit.</p></div>
+    <div class="col"><h3>Lost revenue</h3><p>Queue slack — dead time fans would spend — goes unmonetized, and non-English speakers get no usable fallback.</p></div>
+  </div>
+  <div class="foot"><span>RoamGate</span><span>2</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Solution</div>
+  <h2>Sense → Route → Rebalance → Convert</h2>
+  <div class="flow">
+    <div class="node"><b>Sense</b><span>Deterministic queue math on lane counts, queue length, throughput</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>Route</b><span>Lowest-total-time gate per fan, localized, offline QR token</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>Rebalance</b><span>Greedy staff-to-worst-gate lane plan</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><b>Convert</b><span>Wait-gated F&amp;B / merch / sponsor offers</span></div>
+  </div>
+  <p class="sub" style="margin-top:.5in">Drop-in REST API (<span style="font-family:monospace">/v1/route · /v1/rebalance · /v1/simulate</span>) — integrates beside existing event apps. No rip-and-replace.</p>
+  <div class="foot"><span>RoamGate</span><span>3</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Verified benchmark</div>
+  <h2>60,000-seat ingress + 30-min cellular outage</h2>
+  <div class="stat-row">
+    <div class="stat"><div class="n">12.55 → 6.46</div><div class="l">min average wait<br/><span class="good">−48.5%</span></div></div>
+    <div class="stat"><div class="n">89.97 → 20.66</div><div class="l">min peak wait<br/><span class="good">−77.0%</span></div></div>
+    <div class="stat"><div class="n">8,151</div><div class="l">fans dynamically rerouted</div></div>
+    <div class="stat"><div class="n">9,369</div><div class="l">offline QR tokens issued at dark gate</div></div>
+  </div>
+  <table>
+    <tr><th>Metric</th><th>Baseline</th><th>RoamGate</th><th>Delta</th></tr>
+    <tr><td>Average wait</td><td>12.55 min</td><td class="num">6.46 min</td><td class="good">−48.5%</td></tr>
+    <tr><td>Peak wait</td><td>89.97 min</td><td class="num">20.66 min</td><td class="good">−77.0%</td></tr>
+    <tr><td>Queue remaining @T+90</td><td>11,776</td><td class="num">3,414</td><td class="good">−71.0%</td></tr>
+  </table>
+  <p class="small">Deterministic replay — <span style="font-family:monospace">benchmarks/ingress_60k.py</span> · reproducible via <span style="font-family:monospace">GET /v1/replay-60k</span></p>
+  <div class="foot"><span>RoamGate</span><span>4</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Moats</div>
+  <h2>Four structural advantages</h2>
+  <ul class="clean">
+    <li><b>M1 — Deterministic offline fallback.</b> Compact verifiable QR tokens keep entry working with zero connectivity — no dependency on venue Wi-Fi or carrier.</li>
+    <li><b>M2 — Cross-venue ingress benchmarks.</b> Reproducible 60k-seat replay harness gives buyers and judges an apples-to-apples readiness artifact, not a slide claim.</li>
+    <li><b>M3 — Congestion-gated commerce yield.</b> Offers trigger only inside venue-defined wait windows — monetizes slack without degrading entry.</li>
+    <li><b>M4 — Rule-15.2 zero-training architecture.</b> Queue math + static locale packs; structurally impossible to train on organizer or sponsor data. Zero league marks (Rule 14).</li>
+  </ul>
+  <div class="foot"><span>RoamGate</span><span>5</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Global fan growth</div>
+  <h2>Six locales. Zero retraining.</h2>
+  <div class="cols">
+    <div class="col"><h3>Localization</h3><p>English · Español · Português · Français · Deutsch · 日本語 — routing instructions, offline notes, and offer titles. Unknown locales fall back safely.</p></div>
+    <div class="col"><h3>International events</h3><p>Host-city tournaments and global watch parties are where connectivity, language, and crowd surge risks compound — exactly RoamGate's design point.</p></div>
+  </div>
+  <div class="foot"><span>RoamGate</span><span>6</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Business model</div>
+  <h2>Open-core, venue-priced</h2>
+  <div class="cols">
+    <div class="col"><h3>Core (MIT)</h3><p>Deterministic routing, offline tokens, rebalance planner, locale packs, replay benchmark.</p></div>
+    <div class="col"><h3>/ee (commercial)</h3><p>Multi-venue federation, ticketing/POS adapters, SLA tooling, dedicated support.</p></div>
+  </div>
+  <p class="sub" style="margin-top:.4in">Initial segment: mid-size venues and international event organizers underserved by enterprise crowd platforms — pilot-friendly API, no rip-and-replace.</p>
+  <div class="foot"><span>RoamGate</span><span>7</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker">Traction &amp; readiness</div>
+  <h2>Where we are</h2>
+  <ul class="clean">
+    <li><b>Working product:</b> deterministic core + REST API + live demo console + verified 60k benchmark (all tests passing).</li>
+    <li><b>Live demo:</b> creova-gif.github.io/roamgate — no login wall; runs fully offline via embedded engine.</li>
+    <li><b>Compliance:</b> Rule 14 (zero marks) and Rule 15.2 (zero training) are architectural, documented in-repo.</li>
+    <li><b>Next:</b> design-partner pilot at a live event to convert simulation metrics into field-validated ones.</li>
+  </ul>
+  <div class="foot"><span>RoamGate</span><span>8</span></div>
+</section>
+
+<section class="slide dark">
+  <div class="kicker">The ask</div>
+  <h2>Help us prove it at a real gate.</h2>
+  <p class="sub">We are seeking venue and event-technology partners for a scoped pilot: one event, one ingress window, measurable wait-time and fallback-token outcomes. Winning is not a pilot guarantee — we're building the evidence either way.</p>
+  <div class="foot"><span>RoamGate · NFL Innovation Hub Challenge 2027</span><span>9</span></div>
+</section>
+
+</body>
+</html>

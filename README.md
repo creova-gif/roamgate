@@ -11,8 +11,15 @@ Offline-resilient venue operations, real-time gate rebalancing, and localized fa
 
 ```bash
 PYTHONPATH=src python3 -m unittest discover -s tests -v
-open demo/index.html
+PYTHONPATH=src python3 -m roamgate.server --port 8080   # API + site + demo in one process
 ```
+
+- **Live demo (static, no login):** https://creova-gif.github.io/roamgate/demo/
+- **Marketing site:** https://creova-gif.github.io/roamgate/
+- **Repo:** https://github.com/creova-gif/roamgate
+- **Docker:** `docker build -t roamgate . && docker run -p 8080:8080 roamgate`
+
+The static demo embeds a deterministic JS port of the core engine, so it stays fully functional even when the API is unreachable — the same offline-resilience property the product sells. When served by `roamgate.server` (or the Docker image), the demo automatically switches to the live `/v1/*` API.
 
 ## Rule Compliance
 

@@ -1,0 +1,24 @@
+name: Deploy demo to GitHub Pages
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "demo/**", "scripts/build_web.sh"]
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build static bundle
+        run: ./scripts/build_web.sh
+      - name: Publish to gh-pages branch
+        run: |
+          cd dist/roamgate
+          git init -b gh-pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "chore: gh-pages static bundle (site + demo)"
+          git push --force https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git gh-pages

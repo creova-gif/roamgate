@@ -1,5 +1,11 @@
 # NFL Innovation Hub Challenge 2027 — Submission Draft Kit
 
+- **Live demo (judges, no login):** https://creova-gif.github.io/roamgate/demo/
+- **Marketing site:** https://creova-gif.github.io/roamgate/
+- **Repo:** https://github.com/creova-gif/roamgate · **API spec:** `/v1/openapi.json` on self-hosted (`python3 -m roamgate.server`)
+- **Verified benchmark:** `GET /v1/replay-60k` — avg wait −48.5%, peak wait −77.0%, 8,151 fans rerouted, 9,369 offline tokens (60k seats, 30-min outage)
+- **Note:** static demo runs an embedded deterministic JS engine identical to the Python core; API-connected mode activates automatically when self-hosted.
+
 - **Program:** https://www.nfl.com/partners/innovation-hub/
 - **Scouting Deadline:** March 1, 2027, 11:59 PM PT
 - **Combine (Finalist Selection):** March 8–19, 2027
