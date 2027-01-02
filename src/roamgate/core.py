@@ -87,11 +87,18 @@ LOCALES: Dict[str, Dict[str, str]] = {
 
 
 def _offline_token(fan_id: str, gate_id: str, venue_id: str) -> str:
-    """Deterministic compact checksum token for offline gate fallback."""
-    import hashlib
+    """Deterministic compact checksum token for offline gate fallback.
 
-    digest = hashlib.sha256(f"{venue_id}:{fan_id}:{gate_id}".encode("utf-8")).hexdigest()
-    return f"RG-{digest[:10].upper()}"
+    FNV-1a pair — mirrors demo/engine.js `hashToken` byte-for-byte so a token
+    issued by the static demo validates identically against the API engine.
+    Unkeyed by design (rotating HMAC is the Phase-4 upgrade path).
+    """
+    h1 = h2 = 0x811C9DC5
+    for i, ch in enumerate(f"{venue_id}:{fan_id}:{gate_id}"):
+        c = ord(ch)
+        h1 = ((h1 ^ c) * 0x01000193) & 0xFFFFFFFF
+        h2 = ((h2 ^ (c + i)) * 0x01000193) & 0xFFFFFFFF
+    return f"RG-{h1:08X}{h2:08X}"[:13]
 
 
 def recommend_gate(
